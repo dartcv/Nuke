@@ -1,0 +1,23 @@
+[package]
+name = "nuke_risk"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[features]
+# The library that Kotlin loads. tools/build_native.py builds it as a staticlib, which CMake links into libnuke_risk.so.
+jni = ["dep:jni-sys"]
+
+[dependencies]
+jni-sys = { version = "0.4.1", optional = true }
+libc = { version = "0.2", default-features = false }
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

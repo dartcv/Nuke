@@ -1,0 +1,16 @@
+local.properties
+build/
+.gradle/
+.kotlin/
+.idea/
+*.iml
+*.jks
+*.keystore
+__pycache__/
+node_modules/
+ui/web/dist/
+ui/web/src/i18n/keys.gen.ts
+native/*/target/
+mapping/
+artifacts/
+docs/superpowers/

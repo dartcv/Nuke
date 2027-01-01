@@ -1,0 +1,31 @@
+{
+  "ndk": "29.0.14206865",
+  "cmake": "4.1.2",
+  "sources": {
+    "lsplant": {
+      "url": "https://github.com/LSPosed/LSPlant.git",
+      "revision": "40cb19489f4bc2fae19907d7f924d6f58869e0a1",
+      "license": "LGPL-3.0"
+    },
+    "lsplant/lsplant/src/main/jni/external/dex_builder": {
+      "url": "https://github.com/LSPosed/DexBuilder.git",
+      "revision": "ac7fb2230954ee311808bad469b0db501f31bfb8",
+      "license": "LGPL-3.0"
+    },
+    "lsplant/lsplant/src/main/jni/external/dex_builder/external/parallel_hashmap": {
+      "url": "https://github.com/greg7mdp/parallel-hashmap.git",
+      "revision": "0cd57d29a959256ed66b2afdd1009928fc625d09",
+      "license": "Apache-2.0"
+    },
+    "dobby": {
+      "url": "https://github.com/jmpews/Dobby.git",
+      "revision": "cfb34699e3785d3b1bef962892fe986ff7f157aa",
+      "license": "Apache-2.0"
+    },
+    "xdl": {
+      "url": "https://github.com/hexhacking/xDL.git",
+      "revision": "1e0b6254165a2ddcbd32f77a371700c69155acf8",
+      "license": "MIT"
+    }
+  }
+}

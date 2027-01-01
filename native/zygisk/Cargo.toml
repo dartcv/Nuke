@@ -1,0 +1,29 @@
+[package]
+name = "nuke_zygisk"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+# CMake links it into libnuke_zygisk.so, together with the C++ libraries (shim/CMakeLists.txt).
+crate-type = ["staticlib"]
+
+[features]
+# Release builds load only what the project signed (native/guard).
+verify = ["dep:nuke_guard"]
+
+[dependencies]
+nuke_guard = { path = "../guard", optional = true }
+jni-sys = "0.4.1"
+libc = { version = "0.2", default-features = false }
+
+# Without std, nothing can unwind.
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

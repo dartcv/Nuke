@@ -1,0 +1,9 @@
+Nuke
+Copyright 2026 dartcv
+
+This product is licensed under the MIT License (see LICENSE).
+
+The module's native library links LSPlant and DexBuilder statically and ships DexKit's native library; all three are licensed under
+the GNU Lesser General Public License, version 3. `tools/build_native.py --export-relink <directory>` exports what is needed to link the
+module's library again with changed versions of LSPlant and DexBuilder. Notices and license texts of all bundled third-party
+components are in ui/web/src/licenses and in the module under About > Open source licenses.

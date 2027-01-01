@@ -1,0 +1,222 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+    branches: [master]
+
+# A push is never cancelled by the next one, so every commit that reaches master gets its build and every tag its release.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  commit-messages:
+    name: Commit messages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check Conventional Commits in English
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          PUSH_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            range="$BASE_SHA..$HEAD_SHA"
+          elif [ "$BEFORE_SHA" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+            # A new branch, or a force push that dropped the old tip from the history: only the new head is known.
+            range="$PUSH_SHA~1..$PUSH_SHA"
+          else
+            range="$BEFORE_SHA..$PUSH_SHA"
+          fi
+          python3 tools/check_commit_msg.py --range "$range"
+
+  build:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    if: ${{ !startsWith(github.event.head_commit.message, '[skip ci]') }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.0" "ndk;29.0.14206865" "cmake;4.1.2"
+
+      - name: Install Rust 1.101.0
+        run: rustup toolchain install 1.101.0 --profile minimal --component clippy --target aarch64-linux-android
+
+      - name: Cache pinned native sources
+        uses: actions/cache@v6
+        with:
+          path: |
+            build/native/deps
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: deps-${{ hashFiles('native/third_party.lock.json', 'native/*/Cargo.lock') }}
+
+      # Only a push has the release key, once the SIGN_* secrets are set; without them it builds the debug APK like a pull
+      # request, except for a tag, which publishes a release. A release refuses to run with another key than the one whose
+      # certificate native/guard knows. The key goes into the ignored local.properties, where the build reads it, and is
+      # never printed.
+      - name: Restore the release key
+        id: key
+        if: ${{ github.event_name == 'push' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGN_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SIGN_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGN_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGN_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+                echo "::error::The secret SIGN_${name} is not set, so a tag cannot produce a signed release."
+                exit 1
+              fi
+              echo "::notice::The secret SIGN_${name} is not set, so only the debug APK is built."
+              exit 0
+            fi
+          done
+          keystore="$RUNNER_TEMP/release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$keystore"
+          {
+            echo "signing.storeFile=$keystore"
+            echo "signing.storePassword=$KEYSTORE_PASSWORD"
+            echo "signing.keyAlias=$KEY_ALIAS"
+            echo "signing.keyPassword=$KEY_PASSWORD"
+          } >> local.properties
+          echo "present=true" >> "$GITHUB_OUTPUT"
+
+      - name: Check
+        run: ./gradlew check :app:assembleDebug --console=plain
+
+      - name: Build the release APK
+        if: ${{ steps.key.outputs.present == 'true' }}
+        run: |
+          ./gradlew :app:assembleRelease :app:apkSizeReport --console=plain
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/Nuke.apk
+          cat app/build/reports/apk-size.md >> "$GITHUB_STEP_SUMMARY"
+          printf '\nSHA-256: `%s`\n' "$(sha256sum dist/Nuke.apk | cut -d' ' -f1)" >> "$GITHUB_STEP_SUMMARY"
+
+      # The LGPL parts of the native library must stay replaceable (docs/04 section 7).
+      - name: Export what linking again needs
+        if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          python3 tools/build_native.py --offline --export-relink "$RUNNER_TEMP/relink"
+          tar -C "$RUNNER_TEMP" -cJf dist/relink.tar.xz relink
+
+      - name: Upload the release
+        if: ${{ steps.key.outputs.present == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+
+      # Stack traces of a release can be read only with the mapping of the same build id (docs/13 section 3).
+      - name: Upload the mapping
+        if: ${{ steps.key.outputs.present == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mapping
+          path: mapping/
+          if-no-files-found: error
+
+      - name: Upload the debug APK
+        if: ${{ steps.key.outputs.present != 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: |
+            **/build/reports/**
+            **/build/test-results/**
+          if-no-files-found: ignore
+
+  # Publishes the signed release APK of a v* tag as a GitHub release, after the build job has verified that commit. A tag
+  # containing a hyphen (v1.0.0-beta.1) is a prerelease.
+  release:
+    name: GitHub release
+    runs-on: ubuntu-latest
+    needs: build
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+    permissions:
+      contents: write
+    steps:
+      # The full history and tags give the commits since the previous tag.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: assets
+
+      - name: Write the release notes
+        run: python3 .github/scripts/release.py markdown "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+
+      - name: Write the checksums
+        run: |
+          cd assets
+          sha256sum * | tee "$RUNNER_TEMP/SHA256SUMS"
+          mv "$RUNNER_TEMP/SHA256SUMS" .
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          name: Nuke ${{ github.ref_name }}
+          body_path: ${{ runner.temp }}/notes.md
+          files: assets/*
+          prerelease: ${{ contains(github.ref_name, '-') }}
+
+  # Posts the published release to the CI channel: its notes as the caption of its signed APK. Only a v* tag gets here,
+  # never a branch push. Needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID, or TELEGRAM_CHAT_NAME (@channel), the older name of
+  # that secret. The APK is far below the 50 MB the cloud Bot API accepts, so no local Bot API server is needed.
+  telegram:
+    name: Post to Telegram
+    runs-on: ubuntu-latest
+    needs: release
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: assets
+
+      - name: Send
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || secrets.TELEGRAM_CHAT_NAME }}
+        run: python3 .github/scripts/release.py telegram "$GITHUB_REF_NAME" --send assets

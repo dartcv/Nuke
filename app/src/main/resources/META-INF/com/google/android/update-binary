@@ -1,0 +1,12 @@
+#!/sbin/sh
+# Magisk's app and other root managers run customize.sh by themselves; this is for those that run the archive.
+umask 022
+OUTFD=$2
+ZIPFILE=$3
+if [ ! -f /data/adb/magisk/util_functions.sh ]; then
+  echo "ui_print Magisk 20.4 or later is required" > "/proc/self/fd/$OUTFD"
+  exit 1
+fi
+. /data/adb/magisk/util_functions.sh
+install_module
+exit 0

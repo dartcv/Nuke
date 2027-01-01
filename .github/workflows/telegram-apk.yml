@@ -1,0 +1,148 @@
+name: Build and publish APK to Telegram
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_notes:
+        description: Optional message appended to the Telegram caption
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    name: Build APK and send it to Telegram
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/web/package-lock.json
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.0" "ndk;29.0.14206865" "cmake;4.1.2"
+
+      - name: Install Rust 1.101.0
+        run: rustup toolchain install 1.101.0 --profile minimal --component clippy --target aarch64-linux-android
+
+      - name: Cache pinned native sources
+        uses: actions/cache@v6
+        with:
+          path: |
+            build/native/deps
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: deps-${{ hashFiles('native/third_party.lock.json', 'native/*/Cargo.lock') }}
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Prepare APK metadata
+        id: apk
+        env:
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          metadata="app/build/outputs/apk/debug/output-metadata.json"
+          source_apk="app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$metadata"
+          test -f "$source_apk"
+
+          version_name="$(jq -r '.elements[0].versionName' "$metadata")"
+          version_code="$(jq -r '.elements[0].versionCode' "$metadata")"
+          short_sha="${GITHUB_SHA::7}"
+          apk_name="Nuke-v${version_name}-${short_sha}.apk"
+          apk_path="dist/${apk_name}"
+
+          mkdir -p dist
+          cp "$source_apk" "$apk_path"
+
+          escape_html() {
+            printf '%s' "$1" | sed \
+              -e 's/&/\&amp;/g' \
+              -e 's/</\&lt;/g' \
+              -e 's/>/\&gt;/g'
+          }
+
+          {
+            printf '<b>Nuke APK 更新</b>\n'
+            printf '版本：<code>%s</code>（%s）\n' \
+              "$(escape_html "$version_name")" "$(escape_html "$version_code")"
+            printf '分支：<code>%s</code>\n' "$(escape_html "$GITHUB_REF_NAME")"
+            printf '提交：<code>%s</code>\n' "$(escape_html "$short_sha")"
+            printf '触发者：%s\n' "$(escape_html "$GITHUB_ACTOR")"
+            printf '<a href="%s">查看本次构建</a>' \
+              "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            if [[ -n "$RELEASE_NOTES" ]]; then
+              printf '\n\n%s' "$(escape_html "$RELEASE_NOTES")"
+            fi
+          } > dist/telegram-caption.html
+
+          echo "name=$apk_name" >> "$GITHUB_OUTPUT"
+          echo "path=$apk_path" >> "$GITHUB_OUTPUT"
+          echo "version_name=$version_name" >> "$GITHUB_OUTPUT"
+          echo "version_code=$version_code" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Nuke-v${{ steps.apk.outputs.version_name }}-${{ github.sha }}
+          path: ${{ steps.apk.outputs.path }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Send APK to Telegram channel
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || secrets.TELEGRAM_CHAT_NAME }}
+          APK_PATH: ${{ steps.apk.outputs.path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$TELEGRAM_BOT_TOKEN" || -z "$TELEGRAM_CHAT_ID" ]]; then
+            echo "The repository secrets TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID (or TELEGRAM_CHAT_NAME) are required." >&2
+            exit 1
+          fi
+
+          curl \
+            --fail-with-body \
+            --retry 3 \
+            --retry-all-errors \
+            --connect-timeout 20 \
+            --max-time 600 \
+            --request POST \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
+            --form-string "chat_id=${TELEGRAM_CHAT_ID}" \
+            --form-string "parse_mode=HTML" \
+            --form-string "caption=$(cat dist/telegram-caption.html)" \
+            --form "document=@${APK_PATH};type=application/vnd.android.package-archive"

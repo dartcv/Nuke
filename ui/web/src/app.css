@@ -1,0 +1,27 @@
+/* What only this app needs; everything else is NukeUI. */
+#root { position: absolute; top: 0; bottom: 0; left: var(--inset-left, 0); right: var(--inset-right, 0); }
+.logo { display: grid; place-items: center; width: 94px; height: 94px; margin: 16px auto 8px; border-radius: 50%; color: rgb(var(--accent)); background: rgb(var(--accent) / .13); box-shadow: inset 0 0 0 1px rgb(var(--accent) / .28); }
+/* Over WeChat, whose window is seen through this one and dimmed by it. */
+:root[data-dialog] body { background: none; }
+:root[data-dialog] body::after { display: none; }
+.said { white-space: pre-line; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+.value { display: block; font-size: 13px; line-height: 18px; color: rgb(var(--text-2)); white-space: pre-line; overflow-wrap: anywhere; }
+.value[data-cut] { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.unfold { padding: 8px; color: rgb(var(--text-2)); }
+.unfold > .nk-icon { transform: rotate(90deg); transition: transform .2s; }
+.unfold[data-open] > .nk-icon { transform: rotate(-90deg); }
+.steps { padding-left: 20px; color: rgb(var(--text-2)); }
+.steps li { padding: 4px 0; }
+.note { padding: 12px 14px; }
+.nk-list > .note { padding: 0 16px; }
+.license { font-size: 13px; line-height: 19px; color: rgb(var(--text-2)); white-space: pre-line; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+.under { padding: 6px 16px 0; font-size: 12px; line-height: 17px; }
+.flags { display: flex; flex-wrap: wrap; margin: 0 0 -4px -6px; }
+.flags > * { margin: 4px 0 0 6px; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); grid-gap: 14px; gap: 14px; padding: 14px; }
+.form .nk-segments { margin-bottom: 8px; }
+.time { display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.time > .nk-field { width: 84px; margin: 0 10px; }
+.time input { text-align: center; }
+.colour { display: flex; align-items: center; }
+.colour > .nk-swatch { width: 24px; height: 24px; margin-left: 8px; border-radius: 8px; }

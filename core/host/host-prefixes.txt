@@ -1,0 +1,2 @@
+# Host package prefixes, one per line. Single source for checkBoundaries and checkApkContents.
+com.tencent.
