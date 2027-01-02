@@ -23,11 +23,8 @@ import me.dartcv.nuke.feature.api.FeatureScope
 import me.dartcv.nuke.feature.api.boolOption
 import me.dartcv.nuke.feature.api.enumSetOption
 import me.dartcv.nuke.feature.common.dp
-import me.dartcv.nuke.feature.common.hostColor
 import me.dartcv.nuke.feature.common.hostIcon
-import me.dartcv.nuke.feature.common.isNight
 import me.dartcv.nuke.feature.common.onCloseUi
-import me.dartcv.nuke.feature.common.tree
 import me.dartcv.nuke.i18n.Strings
 import me.dartcv.nuke.query.defs.ConversationListQueries
 import me.dartcv.nuke.query.defs.MainScreenQueries
@@ -36,7 +33,6 @@ import me.dartcv.nuke.runtime.annotation.Category
 import me.dartcv.nuke.runtime.annotation.Feature
 import me.dartcv.nuke.runtime.annotation.Optional
 import me.dartcv.nuke.runtime.annotation.Requires
-import kotlin.math.abs
 
 /**
  * A rail with the time and the shortcuts beside the conversations, which get the place of the title bar. It belongs to the page
@@ -72,7 +68,7 @@ object RailLayout : FeatureEntry {
         fun place() {
             if (layout?.isThere == true) return
             remove()
-            layout = partsOf(conversationList() ?: return)?.let { Layout(it, rail(it), config[hideTop]) }
+            layout = mainParts(conversationList() ?: return)?.let { Layout(it, rail(it), config[hideTop]) }
         }
         // WeChat sets the content of its main screen after the Activity has come to the front, and only then are there rows. They
         // are bound in the middle of a layout.
@@ -83,25 +79,6 @@ object RailLayout : FeatureEntry {
         }
         onCloseUi(::remove)
     }
-
-    /** What is moved on the main screen. [page] is that of the conversations in [pager], and [body] all in it that holds the list. */
-    internal class Parts(val pager: View, val page: ViewGroup, val body: View, val bar: View, val tabs: View?)
-
-    /** Null while the list is not on the screen. */
-    private fun FeatureScope.partsOf(list: View): Parts? {
-        val above = generateSequence(list) { it.parent as? View }.toList()
-        val pager = above.indexOfFirst(queries.clazz(MainScreenQueries.Pager)::isInstance)
-        if (pager < 2) return null
-        val content = above.firstOrNull { it.id == android.R.id.content } ?: return null
-        val around = content.parent as? ViewGroup ?: return null
-        // A chat that opens has a bar of its own elsewhere.
-        val bar = (0 until around.childCount).map(around::getChildAt).firstOrNull { it.javaClass.name == BAR } ?: return null
-        val tabs = content.tree().firstOrNull(queries.clazz(MainScreenQueries.TabBar)::isInstance)
-        return Parts(above[pager], above[pager - 1] as ViewGroup, above[pager - 2], bar, tabs)
-    }
-
-    /** Whether [page] is the one that [pager] shows, or that takes more than half of it. */
-    internal fun isInFront(scrollX: Int, left: Int, width: Int): Boolean = abs(scrollX - left) * 2 < width
 
     /**
      * What the visibility of the bar becomes, which is [now]. Only what was [hidden] here comes back: WeChat hides the bar itself
@@ -114,7 +91,7 @@ object RailLayout : FeatureEntry {
     }
 
     /** Puts [rail] in its place, and keeps everything there: WeChat shows its bar again on many occasions. Main thread. */
-    private class Layout(private val parts: Parts, private val rail: View, private val hidesBar: Boolean) : ViewTreeObserver.OnPreDrawListener {
+    private class Layout(private val parts: MainParts, private val rail: View, private val mayHideBar: Boolean) : ViewTreeObserver.OnPreDrawListener {
         private val body = parts.body.layoutParams as MarginLayoutParams
         private val left = body.leftMargin
         private val top = body.topMargin
@@ -125,6 +102,9 @@ object RailLayout : FeatureEntry {
         private val cover = View(rail.context).apply { setBackgroundColor(barColor(context)) }
         val isThere: Boolean get() = rail.isAttachedToWindow && parts.bar.isAttachedToWindow
 
+        /** A title bar that the user has put into WeChat's is there to be seen. */
+        private val hidesBar: Boolean get() = mayHideBar && (0 until parts.bar.childCount).none { parts.bar.getChildAt(it) is TitleBar }
+
         init {
             parts.page.addView(cover, FrameLayout.LayoutParams(MATCH_PARENT, 0))
             parts.page.addView(rail, FrameLayout.LayoutParams(rail.context.dp(WIDTH).toInt(), MATCH_PARENT))
@@ -132,7 +112,7 @@ object RailLayout : FeatureEntry {
         }
 
         override fun onPreDraw(): Boolean {
-            showBar(hides = hidesBar && isInFront(parts.pager.scrollX, parts.page.left, parts.pager.width))
+            showBar(hides = hidesBar && parts.isInFront)
             pad(if (hidesBar) parts.bar.top else parts.bar.bottom, parts.tabs?.height ?: 0)
             place(left + rail.layoutParams.width, if (hidesBar) top - parts.bar.height else top)
             // Never holds back a frame: should WeChat move the page too, there would be none any more.
@@ -155,8 +135,8 @@ object RailLayout : FeatureEntry {
 
         private fun pad(top: Int, bottom: Int) {
             if (rail.paddingTop != top || rail.paddingBottom != bottom) rail.setPadding(0, top, 0, bottom)
-            if (!hidesBar || cover.layoutParams.height == top) return
-            cover.layoutParams = cover.layoutParams.apply { height = top }
+            val covered = if (hidesBar) top else 0
+            if (cover.layoutParams.height != covered) cover.layoutParams = cover.layoutParams.apply { height = covered }
         }
 
         fun remove() {
@@ -167,7 +147,7 @@ object RailLayout : FeatureEntry {
         }
     }
 
-    private fun FeatureScope.rail(parts: Parts): View {
+    private fun FeatureScope.rail(parts: MainParts): View {
         val context = parts.page.context
         val shown = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -220,17 +200,12 @@ object RailLayout : FeatureEntry {
             textSize = 10f
             maxLines = 1
             gravity = Gravity.CENTER
-            setTextColor(context.hostColor("FG_1", if (context.isNight) 0x80FFFFFF.toInt() else 0x8C000000.toInt()))
+            setTextColor(faintColor(context))
             setPadding(0, context.dp(4f).toInt(), 0, 0)
         }
         addView(name, MATCH_PARENT, WRAP_CONTENT)
         layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
     }
 
-    private fun barColor(context: Context) = context.hostColor("BW_93", if (context.isNight) 0xFF111111.toInt() else 0xFFEDEDED.toInt())
-
-    private fun textColor(context: Context) = context.hostColor("FG_0", if (context.isNight) 0xCCFFFFFF.toInt() else 0xE5000000.toInt())
-
     private const val WIDTH = 60f
-    private const val BAR = "androidx.appcompat.widget.ActionBarContainer"
 }

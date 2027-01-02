@@ -1,6 +1,6 @@
 # 15 功能列表
 
-现有 190 个功能，默认都关闭。它们按微信 8.0.81 编写；哪些还没有在真机上确认，见各阶段的真机测试清单。后两列是旧版 Nuke 与 [WeKit](https://github.com/Ujhhgtg/WeKit)（`dev` 分支）里对应的功能，只作对照：这里的实现都是对照微信的代码重新写的，没有使用它们的代码。
+现有 191 个功能，默认都关闭。它们按微信 8.0.81 编写；哪些还没有在真机上确认，见各阶段的真机测试清单。后两列是旧版 Nuke 与 [WeKit](https://github.com/Ujhhgtg/WeKit)（`dev` 分支）里对应的功能，只作对照：这里的实现都是对照微信的代码重新写的，没有使用它们的代码。
 
 ## 聊天界面
 
@@ -104,6 +104,7 @@
 | 底部导航栏 | 圆角样式，可隐藏文字和不需要的标签 | `home.tab_bar` | beautify/MaterialTabView | beautify/replace-navigation-bar |
 | 精简“我”页面 | 隐藏“我”页面中不需要的入口 | `home.trim_me` | — | beautify/hide-me-tab-page-items, system/use-legacy-wallet-view-in-me-page |
 
+| 启用类QQ标题栏 | 会话页的顶栏改成 QQ 的样子：自己的头像、昵称和状态，右边是加号，下面是圆角的白底和搜索框。点头像打开侧滑面板，点昵称切换状态（只有自己看得到）；可以自定义状态文字、改用微信的颜色。与“主页整页布局改造”同时打开时，顶栏显示在竖栏上方 | `home.qq_title_bar` | — | — |
 | 主页整页布局改造 | 在会话列表左侧显示带时间和常用功能的竖栏，隐藏会话页的顶栏；其它三个标签页不变 | `home.rail_layout` | beautify/WeChatHomeLayout | home_screen_panel |
 ## 联系人与群
 

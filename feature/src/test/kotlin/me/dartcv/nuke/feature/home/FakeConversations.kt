@@ -66,6 +66,9 @@ internal object FakeConversations {
     class ClassicView(private val rows: ListAdapter? = SimpleAdapter(null, null, 0, null, null)) : ListView(null) {
         val headers = ArrayList<View>()
         var isInWindow = true
+        private val tags = HashMap<Int, Any?>()
+        override fun getTag(key: Int) = tags[key]
+        override fun setTag(key: Int, tag: Any?) = Unit.also { tags[key] = tag }
         override fun isAttachedToWindow() = isInWindow
         override fun getAdapter() = rows
         override fun addHeaderView(view: View, data: Any?, isSelectable: Boolean) = Unit.also { headers += view }
@@ -73,6 +76,9 @@ internal object FakeConversations {
     }
 
     class RecyclerView(private val adapter: Adapter) : View(null) {
+        private val tags = HashMap<Int, Any?>()
+        override fun getTag(key: Int) = tags[key]
+        override fun setTag(key: Int, tag: Any?) = Unit.also { tags[key] = tag }
         override fun isAttachedToWindow() = true
         fun getAdapter() = adapter
         fun addHeaderView(view: View) = Unit.also { adapter.headers += view }

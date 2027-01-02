@@ -44,6 +44,18 @@ object AvatarQueries {
         }
     })
 
+    /**
+     * Gives an ImageView the picture of the person or group with an id. The number is the radius of the corners as a part of the
+     * side. Anchored on what it logs without a view; the one that others call with a view and an id alone logs that too.
+     */
+    object Show : MethodQuery(version = 1, {
+        matcher {
+            returnType = "void"
+            paramTypes("android.widget.ImageView", "java.lang.String", "float", "boolean")
+            usingEqStrings("MicroMsg.AvatarDrawable", "imageView is null")
+        }
+    })
+
     /** Puts the picture, which has its corners by now, on the canvas. */
     @DependsOn(Draw::class)
     object Put : MethodQuery(version = 1, { context ->

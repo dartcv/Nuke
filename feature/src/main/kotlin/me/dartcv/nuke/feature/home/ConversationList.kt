@@ -1,8 +1,10 @@
 package me.dartcv.nuke.feature.home
 
 import android.app.Activity
+import android.content.Context
 import android.view.View
 import android.widget.HeaderViewListAdapter
+import android.widget.LinearLayout
 import android.widget.ListView
 import me.dartcv.nuke.feature.api.FeatureScope
 import me.dartcv.nuke.feature.api.after
@@ -157,10 +159,16 @@ internal fun adapterOf(list: View): Any? = when (val adapter = if (list is ListV
 }
 
 /**
- * Main thread. Keeps a view that [create] makes as a header of the list, behind those of WeChat. WeChat may make a new list, so
- * [attach] is for every row that appears. A feature that uses it names the queries for the headers of the RecyclerView, too.
+ * Main thread. Keeps a view that [create] makes at the top of the list, behind the headers of WeChat. WeChat may make a new list, so
+ * [attach] is for every row that appears. Those of several features stand in the order of [rank]. A feature that uses it names the
+ * queries for the headers of the RecyclerView, too.
  */
-internal class ListHeader<V : View>(private val scope: FeatureScope, private val findList: () -> View?, private val create: (list: View) -> V) {
+internal class ListHeader<V : View>(
+    private val scope: FeatureScope,
+    private val rank: Int,
+    private val findList: () -> View?,
+    private val create: (list: View) -> V,
+) {
     var view: V? = null
         private set
     private var list: View? = null
@@ -175,10 +183,9 @@ internal class ListHeader<V : View>(private val scope: FeatureScope, private val
             val found = findList()
             // WeChat gives it the adapter last. Its own header that the list scrolls away has to stay the first.
             if (found == null || found === list || adapterOf(found) == null) return@post
-            val added = create(found)
-            if (found is ListView) found.addHeaderView(added, null, false) else Members.invoke(scope.queries.method(ConversationListQueries.AddRecyclerHeader), found, added)
+            val box = found.getTag(HeaderBox.KEY) as HeaderBox? ?: HeaderBox(found.context).also { add(it, found) }
+            view = create(found).also { box.put(it, rank) }
             list = found
-            view = added
         }
     }
 
@@ -187,11 +194,57 @@ internal class ListHeader<V : View>(private val scope: FeatureScope, private val
         val added = view ?: return
         list = null
         view = null
-        if (from is ListView) {
-            from.removeHeaderView(added)
+        val box = from.getTag(HeaderBox.KEY) as HeaderBox? ?: return
+        box.take(added)
+        if (box.parts.isEmpty()) remove(box, from)
+    }
+
+    private fun add(box: HeaderBox, list: View) {
+        if (list is ListView) list.addHeaderView(box, null, false) else Members.invoke(scope.queries.method(ConversationListQueries.AddRecyclerHeader), list, box)
+        list.setTag(HeaderBox.KEY, box)
+    }
+
+    private fun remove(box: HeaderBox, list: View) {
+        list.setTag(HeaderBox.KEY, null)
+        if (list is ListView) {
+            list.removeHeaderView(box)
         } else {
-            Members.invoke(scope.queries.method(ConversationListQueries.RemoveRecyclerHeader), adapterOf(from), added.hashCode().toLong(), true)
+            Members.invoke(scope.queries.method(ConversationListQueries.RemoveRecyclerHeader), adapterOf(list), box.hashCode().toLong(), true)
         }
+    }
+}
+
+/** The one header that the features have in the list, which finds it by its tag. Main thread. */
+internal class HeaderBox(context: Context) : LinearLayout(context) {
+    private val ranks = ArrayList<Pair<Int, View>>()
+    val parts: List<View> get() = ranks.map { it.second }
+
+    init {
+        orientation = VERTICAL
+    }
+
+    fun put(view: View, rank: Int) {
+        val place = ranks.count { it.first <= rank }
+        ranks.add(place, rank to view)
+        addView(view, place)
+        paint()
+    }
+
+    fun take(view: View) {
+        ranks.removeAll { it.second === view }
+        removeView(view)
+        paint()
+    }
+
+    /** The tabs are the lower part of WeChat's title bar by their colour, unless there is a sheet, on which they lie then. */
+    private fun paint() {
+        val sheet = parts.firstNotNullOfOrNull { it as? SearchSheet }
+        for (part in parts) if (part is GroupTabs.Strip) part.setBackgroundColor(sheet?.color ?: barColor(context))
+    }
+
+    companion object {
+        /** No id of a resource. */
+        const val KEY = 0x4E554B45
     }
 }
 

@@ -9,8 +9,8 @@ import org.junit.Test
 class RailLayoutTest {
     /** The pages of the four tabs are 1080 wide and side by side; that of the conversations is the first. */
     @Test fun theBarIsHiddenOnlyOverTheConversations() {
-        assertEquals(listOf(true, true, false, false, false), listOf(0, 500, 600, 1080, 3240).map { RailLayout.isInFront(it, 0, 1080) })
-        assertEquals("before the first layout", false, RailLayout.isInFront(0, 0, 0))
+        assertEquals(listOf(true, true, false, false, false), listOf(0, 500, 600, 1080, 3240).map { MainParts.isInFront(it, 0, 1080) })
+        assertEquals("before the first layout", false, MainParts.isInFront(0, 0, 0))
     }
 
     @Test fun onlyItsOwnHidingIsTakenBack() {

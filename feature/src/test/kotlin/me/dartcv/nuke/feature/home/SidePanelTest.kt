@@ -16,8 +16,7 @@ class SidePanelTest {
     private val scope = FakeScope().apply { showsDialogs = true }
 
     @Test fun thePageGetsTheEntriesWithTheirPictures() {
-        scope.values[SidePanel.entries] = setOf(Shortcut.SETTINGS, Shortcut.SCAN, Shortcut.MARK_READ)
-        with(SidePanel) { scope.panel() }
+        scope.sidePanel(setOf(Shortcut.SETTINGS, Shortcut.SCAN, Shortcut.MARK_READ))
         val content = scope.dialogs.single()
         assertEquals("this WeChat has no page to scan", listOf("mark_read", "settings"), content.panel!!.icons)
         assertEquals(2, content.items.size)
@@ -26,7 +25,7 @@ class SidePanelTest {
     }
 
     @Test fun onlyAConversationIsOpened() {
-        with(SidePanel) { scope.panel() }
+        scope.sidePanel(emptySet())
         for (wrong in listOf(listOf("gh_news"), listOf("officialaccounts"), listOf("wxid_a", "wxid_b"))) {
             assertThrows(IllegalArgumentException::class.java) { scope.dialogs.single().answer(button = null, chosen = emptyList(), picked = wrong) }
         }

@@ -29,7 +29,6 @@ import me.dartcv.nuke.feature.api.enumSetOption
 import me.dartcv.nuke.feature.api.peerGroupsOption
 import me.dartcv.nuke.feature.common.dp
 import me.dartcv.nuke.feature.common.hostColor
-import me.dartcv.nuke.feature.common.isNight
 import me.dartcv.nuke.feature.common.onCloseUi
 import me.dartcv.nuke.i18n.R
 import me.dartcv.nuke.i18n.Strings
@@ -143,7 +142,7 @@ object GroupTabs : FeatureEntry {
         var selected = tabs.first()
             private set
         private var unread = emptyList<Conversation>()
-        val header = ListHeader(scope, { scope.conversationList() }) { list -> Strip(list.context).also(::fill) }
+        val header = ListHeader(scope, rank = 1, { scope.conversationList() }) { list -> Strip(list.context).also(::fill) }
         private var isCounting = false
 
         fun refresh() {
@@ -185,14 +184,13 @@ object GroupTabs : FeatureEntry {
         }
     }
 
-    /** The view with the tabs: the lower part of WeChat's title bar, by its colours. They share the width, and scroll when it is too small. */
+    /** The view with the tabs. They share the width, and scroll when it is too small. */
     internal class Strip(context: Context) : HorizontalScrollView(context) {
         private val row = LinearLayout(context)
 
         init {
             isHorizontalScrollBarEnabled = false
             isFillViewport = true
-            setBackgroundColor(context.hostColor("BW_93", if (context.isNight) 0xFF111111.toInt() else 0xFFEDEDED.toInt()))
             addView(row, MATCH_PARENT, MATCH_PARENT)
             layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, context.dp(HEIGHT).toInt())
             // WeChat's adapter takes the taps of a header that has no listener.
@@ -215,13 +213,12 @@ object GroupTabs : FeatureEntry {
         gravity = Gravity.CENTER
         val side = context.dp(12f).toInt()
         setPadding(side, 0, side, 0)
-        val night = context.isNight
         if (isSelected) {
-            setTextColor(context.hostColor("FG_0", if (night) 0xCCFFFFFF.toInt() else 0xE5000000.toInt()))
+            setTextColor(textColor(context))
             typeface = Typeface.DEFAULT_BOLD
             background = mark(context)
         } else {
-            setTextColor(context.hostColor("FG_1", if (night) 0x80FFFFFF.toInt() else 0x8C000000.toInt()))
+            setTextColor(faintColor(context))
         }
         // What is left of the width goes to all of them, so the texts stand in the middle of equal shares.
         layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, MATCH_PARENT, 1f)

@@ -76,7 +76,7 @@ class ConversationListTest {
         val adapter = Adapter()
         for ((list, headers) in listOf(classic to classic.headers, RecyclerView(adapter) to adapter.headers)) {
             headers += View(null)
-            val header = ListHeader(scope, { list }) { View(null) }
+            val header = ListHeader(scope, rank = 0, { list }) { View(null) }
             // As the first rows appear.
             header.attach()
             header.attach()
@@ -85,7 +85,7 @@ class ConversationListTest {
             header.attach()
             scope.runPosted()
             assertEquals(2, headers.size)
-            assertSame("behind WeChat's own", header.view, headers[1])
+            assertSame("behind WeChat's own", header.view, (headers[1] as HeaderBox).parts.single())
             header.detach()
             assertEquals(1, headers.size)
             assertNull(header.view)
@@ -96,20 +96,38 @@ class ConversationListTest {
         val old = ClassicView()
         val new = ClassicView()
         var list = old
-        val header = ListHeader(scope, { list }) { View(null) }
+        val header = ListHeader(scope, rank = 0, { list }) { View(null) }
         header.attach()
         scope.runPosted()
         old.isInWindow = false
         list = new
         header.attach()
         scope.runPosted()
-        assertSame(header.view, new.headers.single())
+        assertSame(header.view, (new.headers.single() as HeaderBox).parts.single())
+    }
+
+    @Test fun theHeadersOfSeveralFeaturesShareOne() {
+        val list = ClassicView()
+        val (tabs, search) = listOf(1, 0).map { rank -> ListHeader(scope, rank, { list }) { View(null) } }
+        for (header in listOf(tabs, search)) header.attach()
+        scope.runPosted()
+        val box = list.headers.single() as HeaderBox
+        assertEquals("the one that came last is above", listOf(search.view, tabs.view), box.parts)
+        val left = search.view
+        tabs.detach()
+        assertEquals(listOf(left), box.parts)
+        assertSame(box, list.headers.single())
+        search.detach()
+        assertEquals("none is left empty", 0, list.headers.size)
+        tabs.attach()
+        scope.runPosted()
+        assertSame("a new one", tabs.view, (list.headers.single() as HeaderBox).parts.single())
     }
 
     /** WeChat gives the list its own headers first, and the adapter last. It takes its first header for the one to scroll away. */
     @Test fun aHeaderWaitsForThoseOfWeChat() {
         val list = ClassicView(rows = null)
-        val header = ListHeader(scope, { list }) { View(null) }
+        val header = ListHeader(scope, rank = 0, { list }) { View(null) }
         header.attach()
         scope.runPosted()
         assertEquals(0, list.headers.size)

@@ -71,7 +71,7 @@ object SidePanel : FeatureEntry {
             private set
 
         fun open() {
-            panel = scope.panel()
+            panel = scope.sidePanel(scope.config[entries])
         }
 
         fun on(frame: BeforeFrame) {
@@ -100,18 +100,21 @@ object SidePanel : FeatureEntry {
             }
         }
     }
+}
 
-    /** Null while there is no page to show it over. */
-    internal fun FeatureScope.panel(): OpenDialog? {
-        val shown = shortcuts(config[entries])
-        return ui.dialog {
-            DialogContent(
-                title = Strings.get(R.string.feature_home_side_panel_title),
-                items = shown.map { Strings.get(it.title) },
-                panel = PanelContent(shown.map { it.name.lowercase() }, ::openChat),
-                buttons = emptyList(),
-                onItem = { open(shown[it]) },
-            )
-        }
+/**
+ * Opens the panel with the time, the unread chats and those of [chosen] that this WeChat has; null while there is no page to show
+ * it over. Needs what [Shortcut] says, and OpenChat.
+ */
+internal fun FeatureScope.sidePanel(chosen: Set<Shortcut>): OpenDialog? {
+    val shown = shortcuts(chosen)
+    return ui.dialog {
+        DialogContent(
+            title = Strings.get(R.string.feature_home_side_panel_title),
+            items = shown.map { Strings.get(it.title) },
+            panel = PanelContent(shown.map { it.name.lowercase() }, ::openChat),
+            buttons = emptyList(),
+            onItem = { open(shown[it]) },
+        )
     }
 }
