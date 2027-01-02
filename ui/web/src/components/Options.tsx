@@ -6,6 +6,7 @@ import { argbText, ColorEditor, parseArgb } from "./ColorEditor";
 import { GroupsEditor } from "./GroupsEditor";
 import { HistoryDialog } from "./History";
 import { PeerEditor, PeerNumbersEditor } from "./PeerEditor";
+import { PictureTasks } from "./PictureTasks";
 import { TimeEditor, timeText } from "./TimeEditor";
 import { Button, CheckRow, Chevron, Dialog, Group, NavRow, Pill, Row, SelectRow, Swatch, SwitchRow, TextArea, TextField } from "../nukeui";
 import type { FileOption } from "../state";
@@ -20,12 +21,13 @@ export function OptionsDialog({ feature, title, onClose }: { feature: Feature; t
   const [draft, setDraft] = useState(saved);
   const [editing, setEditing] = useState<string | null>(null);
   const [history, setHistory] = useState(false);
+  const [inTask, setInTask] = useState(false);
   const change = (key: string, value: Json) => setDraft((all) => all.map((o) => (o.key === key ? ({ ...o, value } as FeatureOption) : o)));
   const changed = draft.filter((o, i) => !same(o.value, saved[i]!.value));
-  const edited = draft.find((o): o is ValueOption => o.key === editing && o.kind !== "action" && o.kind !== "file");
+  const edited = draft.find((o): o is ValueOption => o.key === editing && o.kind !== "action" && o.kind !== "file" && o.kind !== "peer_pictures");
   return (
     <Dialog
-      title={title} onClose={onClose} behind={edited !== undefined || history}
+      title={title} onClose={onClose} behind={edited !== undefined || history || inTask}
       actions={[
         { text: t("web_cancel") },
         { text: t("web_save"), tone: "accent", disabled: changed.length === 0, run: () => changed.forEach((o) => store.setOption(feature.id, o.key, o.value)) },
@@ -35,6 +37,7 @@ export function OptionsDialog({ feature, title, onClose }: { feature: Feature; t
       <Group>
         {draft.map((o) => (o.kind === "action" ? <ActionRow key={o.key} featureId={feature.id} option={o} unsaved={changed.length > 0} />
           : o.kind === "file" ? <FileRow key={o.key} featureId={feature.id} option={o} />
+          : o.kind === "peer_pictures" ? <PictureTasks key={o.key} featureId={feature.id} option={o} onChange={(value) => change(o.key, value)} onOpen={setInTask} />
           : <OptionRow key={o.key} featureId={feature.id} option={o} onChange={(value) => change(o.key, value)} onOpen={() => setEditing(o.key)} />))}
       </Group>
       {history && <HistoryDialog featureId={feature.id} onClose={() => setHistory(false)} />}
@@ -50,7 +53,7 @@ export function useTexts(featureId: string, option: FeatureOption) {
 }
 
 type ActionOption = Extract<FeatureOption, { kind: "action" }>;
-type ValueOption = Exclude<FeatureOption, ActionOption | FileOption>;
+type ValueOption = Exclude<FeatureOption, ActionOption | FileOption | { kind: "peer_pictures" }>;
 
 /** A button. It goes by what is saved, and only a feature that runs can do something. */
 function ActionRow({ featureId, option, unsaved }: { featureId: string; option: ActionOption; unsaved: boolean }) {

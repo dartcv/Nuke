@@ -29,7 +29,7 @@ class TemplatesTest {
 
     /** Such options are empty until the user fills them in, and the feature does nothing before. */
     @Test fun nothingHasToBeSetFirst() {
-        val empty = setOf(OptionKind.STRING, OptionKind.STRING_LIST, OptionKind.PEER_LIST, OptionKind.PEER_GROUPS, OptionKind.PEER_NUMBERS)
+        val empty = setOf(OptionKind.STRING, OptionKind.STRING_LIST, OptionKind.PEER_LIST, OptionKind.PEER_GROUPS, OptionKind.PEER_PICTURES, OptionKind.PEER_NUMBERS)
         assertEquals(emptyList<String>(), Templates.all.values.flatten().filter { id -> features.getValue(id).options.any { it.kind in empty } })
     }
 

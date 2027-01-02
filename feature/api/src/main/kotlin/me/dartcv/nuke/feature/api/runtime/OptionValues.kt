@@ -14,6 +14,8 @@ import me.dartcv.nuke.feature.api.PeerGroup
 import me.dartcv.nuke.feature.api.PeerGroupsOption
 import me.dartcv.nuke.feature.api.PeerListOption
 import me.dartcv.nuke.feature.api.PeerNumbersOption
+import me.dartcv.nuke.feature.api.PeerPicture
+import me.dartcv.nuke.feature.api.PeerPicturesOption
 import me.dartcv.nuke.feature.api.SecretOption
 import me.dartcv.nuke.feature.api.StringListOption
 import me.dartcv.nuke.feature.api.StringOption
@@ -47,6 +49,8 @@ object OptionValues {
         }
         is PeerGroupsOption -> items(json, option.maxItems).map { group(it, option) }
             .also { groups -> require(groups.distinctBy { it.name }.size == groups.size) { "Expected a name of its own for each group" } }
+        is PeerPicturesOption -> items(json, option.maxItems).map { picture(it, option) }
+            .also { all -> require(all.distinctBy { it.peer }.size == all.size) { "Expected one picture for each conversation" } }
         is ColorOption -> {
             require(json is String && (json.isEmpty() || COLOR.matches(json))) { "Expected a colour as #AARRGGBB, or an empty string for none" }
             json.drop(1).toLongOrNull(16)?.toInt()
@@ -76,9 +80,19 @@ object OptionValues {
         val peers = strings(fields["peers"], option.maxPeers).distinct().onEach { requirePeer(it, option.groups) }
         require(peers.isNotEmpty()) { "Expected conversations in every group" }
         val picture = fields["picture"] as? String ?: ""
-        require(picture.isEmpty() || picture.startsWith("data:image/") && picture.length <= PeerGroupsOption.MAX_PICTURE) { "Expected a small picture as a data URL" }
+        if (picture.isNotEmpty()) requirePicture(picture)
         return PeerGroup(name, peers, picture)
     }
+
+    private fun picture(json: Any?, option: PeerPicturesOption): PeerPicture {
+        val fields = requireNotNull(json as? Map<*, *>) { "Expected conversations with a picture" }
+        val peer = requireNotNull(fields["peer"] as? String) { "Expected conversations with a picture" }
+        requirePeer(peer, option.groups, option.official)
+        return PeerPicture(peer, (fields["picture"] as? String).orEmpty().also(::requirePicture))
+    }
+
+    private fun requirePicture(url: String) =
+        require(url.startsWith("data:image/") && url.length <= PeerGroupsOption.MAX_PICTURE) { "Expected a small picture as a data URL" }
 
     private fun requirePeer(id: String, groups: Boolean, official: Boolean = false) {
         require(id.length in 1..MAX_PEER_ID && id.isNotBlank()) { "Expected conversation ids" }
@@ -117,6 +131,7 @@ object OptionValues {
         is EnumSetOption<*> -> option.values.filter { it in value as Set<*> }.map { it.name }
         is PeerNumbersOption -> (value as Map<*, *>).map { (id, number) -> "$id=$number" }
         is PeerGroupsOption -> (value as List<*>).map { it as PeerGroup; mapOf("name" to it.name, "peers" to it.peers, "picture" to it.picture) }
+        is PeerPicturesOption -> (value as List<*>).map { it as PeerPicture; mapOf("peer" to it.peer, "picture" to it.picture) }
         else -> checkNotNull(value)
     }
 
@@ -136,6 +151,11 @@ object OptionValues {
             is EnumOption<*>, is EnumSetOption<*> -> put("values", spec.values)
             is StringListOption -> put("maxItems", option.maxItems)
             is PeerListOption -> {
+                put("groups", option.groups)
+                put("official", option.official)
+                put("maxItems", option.maxItems)
+            }
+            is PeerPicturesOption -> {
                 put("groups", option.groups)
                 put("official", option.official)
                 put("maxItems", option.maxItems)

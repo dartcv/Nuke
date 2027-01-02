@@ -121,6 +121,7 @@ class FeatureCollector(private val logger: KSPLogger) {
             "PeerListOption" to "PEER_LIST",
             "PeerNumbersOption" to "PEER_NUMBERS",
             "PeerGroupsOption" to "PEER_GROUPS",
+            "PeerPicturesOption" to "PEER_PICTURES",
             "TimeOption" to "TIME",
             "ColorOption" to "COLOR",
             "FileOption" to "FILE",

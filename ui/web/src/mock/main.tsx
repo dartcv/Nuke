@@ -15,6 +15,12 @@ const notify = (method: string, params: unknown = {}) => setTimeout(() => listen
 const state = (query.get("app") ?? "ACTIVE") as AppStatus["state"];
 let app: AppStatus = { state, framework: state === "NONE" ? null : "LSPosed 2.1.0", api: state === "NONE" ? null : 102, iconShown: true };
 
+const face = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46"><rect width="46" height="46" fill="#7c8cff"/><circle cx="23" cy="18" r="8" fill="#fff"/><circle cx="23" cy="44" r="15" fill="#fff"/></svg>`;
+const hills = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 160"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#ff9a76"/><stop offset=".5" stop-color="#ffe3b0"/><stop offset="1" stop-color="#5aa9e6"/></linearGradient></defs><rect width="90" height="160" fill="url(#a)"/><circle cx="62" cy="38" r="12" fill="#fff"/><path d="M0 110 25 70 48 105 66 82 90 115V160H0Z" fill="#2d5f5d"/><path d="M0 130 30 108 60 132 90 118V160H0Z" fill="#17383a"/></svg>`;
+const picture = `data:image/svg+xml,${encodeURIComponent(hills)}`;
+const avatar = `data:image/svg+xml,${encodeURIComponent(face)}`;
+const pictureOf = (id: string) => `data:image/svg+xml,${encodeURIComponent(face.replace("#7c8cff", `hsl(${[...id].reduce((sum, c) => sum * 7 + c.charCodeAt(0), 0) % 360},60%,60%)`))}`;
+
 const peers: PeerEntry[] = [
   { id: "wxid_example1", name: "Alice", kind: "friend" }, { id: "wxid_example2", name: "Bob", kind: "friend" },
   ...Array.from({ length: query.has("many") ? 400 : 0 }, (_, i): PeerEntry => ({ id: `wxid_many${i}`, name: `Friend ${i}`, kind: "friend" })),
@@ -59,6 +65,9 @@ const many = !query.has("many") ? [] : ["chat", "message", "media", "home", "con
   .flatMap((category) => Array.from({ length: 15 }, (_, i): Feature => ({ ...base, id: `many.${category}_${i + 1}`, category, enabled: i % 3 === 0, options: i % 2 ? [] : [{ key: "bool", kind: "bool", default: false, value: true }] })));
 let features: Feature[] = query.has("empty") ? [] : [
   { ...base, id: "chat.rotate_avatars", category: "chat", options: [{ key: "turn_ms", kind: "int", default: 1000, value: 1000, min: 200, max: 60000 }] },
+  { ...base, id: "contacts.local_avatars", category: "contacts", options: [
+    { key: "pictures", kind: "peer_pictures", default: [], value: samples ? [{ peer: "wxid_example1", picture }, { peer: "wxid_example9", picture }] : [], groups: true, official: true, maxItems: 50 },
+  ] },
   { ...base, id: "other.tablet_mode", category: "other", hotToggle: false },
   ...(samples ? sampleFeatures : []), ...many,
 ];
@@ -113,12 +122,6 @@ const change = (id: string, f: (x: Feature) => Feature) => {
 };
 
 const setValue = (id: string, key: string, value: Json) => change(id, (x) => ({ ...x, options: x.options.map((o) => (o.key === key ? { ...o, value } as FeatureOption : o)) }));
-
-const face = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46"><rect width="46" height="46" fill="#7c8cff"/><circle cx="23" cy="18" r="8" fill="#fff"/><circle cx="23" cy="44" r="15" fill="#fff"/></svg>`;
-const hills = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 160"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#ff9a76"/><stop offset=".5" stop-color="#ffe3b0"/><stop offset="1" stop-color="#5aa9e6"/></linearGradient></defs><rect width="90" height="160" fill="url(#a)"/><circle cx="62" cy="38" r="12" fill="#fff"/><path d="M0 110 25 70 48 105 66 82 90 115V160H0Z" fill="#2d5f5d"/><path d="M0 130 30 108 60 132 90 118V160H0Z" fill="#17383a"/></svg>`;
-const picture = `data:image/svg+xml,${encodeURIComponent(hills)}`;
-const avatar = `data:image/svg+xml,${encodeURIComponent(face)}`;
-const pictureOf = (id: string) => `data:image/svg+xml,${encodeURIComponent(face.replace("#7c8cff", `hsl(${[...id].reduce((sum, c) => sum * 7 + c.charCodeAt(0), 0) % 360},60%,60%)`))}`;
 
 const endpoints: { [E in keyof Endpoints]: (input: Endpoints[E][0]) => Endpoints[E][1] } = {
   "module.info.get": () => ({ version: "2.0.0", buildId: "dev", buildType: "mock" }),

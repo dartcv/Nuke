@@ -6,6 +6,7 @@ import { Avatar, Dialog, Group, NavRow, Row, TextField } from "../nukeui";
 import { describe } from "../state";
 import { type EditorProps, useTexts } from "./Options";
 import { kindsOf, PeerPicker } from "./PeerEditor";
+import { toSquare } from "./pictures";
 
 type GroupsOption = Extract<FeatureOption, { kind: "peer_groups" }>;
 
@@ -63,7 +64,7 @@ function GroupEditor({ group, others, maxPeers, withGroups, onChange, onClose }:
   const pick = () => {
     setState({ picking: true, error: null });
     store.pickPicture(512).then(async (picture) => {
-      if (picture) change({ picture: await toSquare(picture) });
+      if (picture) change({ picture: await toSquare(picture, 128, "image/jpeg") });
       setState({ picking: false, error: null });
     }).catch((e: unknown) => setState({ picking: false, error: describe(e) }));
   };
@@ -89,20 +90,4 @@ function GroupEditor({ group, others, maxPeers, withGroups, onChange, onClose }:
       <PeerPicker chosen={draft.peers} kinds={kindsOf({ groups: withGroups })} limit={maxPeers} onChange={(peers) => change({ peers })} />
     </Dialog>
   );
-}
-
-/** The middle of a picture, small enough to be kept among the settings. */
-async function toSquare(url: string): Promise<string> {
-  const picture = new Image();
-  picture.src = url;
-  await picture.decode();
-  const side = Math.min(picture.width, picture.height);
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
-  const pen = canvas.getContext("2d")!;
-  // JPEG knows no transparency.
-  pen.fillStyle = "#fff";
-  pen.fillRect(0, 0, 128, 128);
-  pen.drawImage(picture, (picture.width - side) / 2, (picture.height - side) / 2, side, side, 0, 0, 128, 128);
-  return canvas.toDataURL("image/jpeg", 0.85);
 }

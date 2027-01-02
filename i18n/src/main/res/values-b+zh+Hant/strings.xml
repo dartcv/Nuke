@@ -233,6 +233,13 @@
     <string name="web_groups_picture_first">使用第一位好友的頭像，點按可選擇圖片</string>
     <string name="web_groups_picture_own">使用你選擇的圖片，點按可更換</string>
     <string name="web_groups_picture_reset">改用第一位好友的頭像</string>
+    <string name="web_tasks_edit">編輯任務</string>
+    <string name="web_tasks_peer">選擇聊天</string>
+    <string name="web_tasks_peer_none">好友、群組或官方帳號</string>
+    <string name="web_tasks_taken">已有任務</string>
+    <string name="web_tasks_picture">圖片</string>
+    <string name="web_tasks_picture_none">點按從相簿選擇</string>
+    <string name="web_tasks_change">點按更換</string>
     <string name="web_mcp_scope_admin_desc">列出功能與設定還需要「讀取」，修改它們還需要「操作微信」。限定了聊天的權杖不能管理本模組</string>
     <string name="web_appearance_desc">主題、語言、強調色、背景圖與震動</string>
     <string name="web_theme">主題</string>
@@ -1154,12 +1161,8 @@
     <string name="option_contacts_batch_delete_desc">聊天記錄會保留在這支手機上</string>
     <string name="option_contacts_round_avatars_corners_title">圓角程度（%）</string>
     <string name="option_contacts_round_avatars_corners_desc">10與微信原來一樣，50為圓形</string>
-    <string name="option_contacts_local_avatars_picture_title">圖片</string>
-    <string name="option_contacts_local_avatars_picture_desc">先選圖片，再在下面設定給好友；可以逐張設定</string>
-    <string name="option_contacts_local_avatars_give_title">設定給誰</string>
-    <string name="option_contacts_local_avatars_give_desc">可選擇好友、群組和官方帳號</string>
-    <string name="option_contacts_local_avatars_take_back_title">恢復原頭像</string>
-    <string name="option_contacts_local_avatars_take_back_desc">選擇要恢復的聊天</string>
+    <string name="option_contacts_local_avatars_pictures_title">新增任務</string>
+    <string name="option_contacts_local_avatars_pictures_desc">選擇好友、群組或官方帳號，再選圖片</string>
     <string name="option_contacts_auto_remark_format_title">備註格式</string>
     <string name="option_contacts_auto_remark_format_desc">{name}代表暱稱，{date}代表當天日期</string>
     <string name="option_contacts_auto_remark_date_format_title">日期格式</string>
@@ -1196,7 +1199,6 @@
     <string name="contact_batch_send_ask">將這段文字發送給%1$d個聊天？中途可以停止，已發出的不會收回</string>
     <string name="contact_batch_delete_ask">確定刪除%1$d位好友？刪除後無法復原，只能重新申請加入</string>
     <string name="contact_batch_rest">選擇剩餘的人</string>
-    <string name="contact_picture_missing">請先選擇圖片</string>
     <string name="notice_home_groups_full">該分組的對話已達上限</string>
     <string name="notice_home_batch_busy">上一次批次操作仍在進行</string>
     <string name="notice_home_batch_none">沒有符合條件的對話</string>

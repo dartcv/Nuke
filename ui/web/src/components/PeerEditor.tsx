@@ -9,7 +9,7 @@ import { inBatches } from "./pictures";
 
 type PeerOption = Extract<FeatureOption, { kind: "peer_list" }>;
 type PeerNumbersOption = Extract<FeatureOption, { kind: "peer_numbers" }>;
-type PeerRow = PeerEntry & { known: boolean };
+export type PeerRow = PeerEntry & { known: boolean };
 
 const KINDS: Record<PeerKind, StringKey> = { friend: "web_peers_friends", group: "web_peers_group", official: "web_peers_official" };
 
@@ -36,7 +36,7 @@ export function peerRows(peers: PeerEntry[], first: string[], kind: PeerKind, se
 const SHOWN = 200;
 
 /** Asks for the pictures of the rows that come into view: some people have thousands of contacts. */
-function usePictures() {
+export function usePictures() {
   const { store } = useApp();
   const [pictures, setPictures] = useState<Record<string, string>>({});
   const [batches] = useState(() => inBatches(16, async (ids) => {
@@ -103,6 +103,31 @@ export function PeerPicker({ chosen, kinds, limit, onChange }: { chosen: string[
       {/* With the number, since some of them may be in another tab. */}
       <p className={`nk-hint ${chosen.length > limit ? "wrong" : ""}`}>{t("web_option_chosen", chosen.length)} · {more || t("web_peers_limit", limit)}</p>
     </>
+  );
+}
+
+/** Lets the user tap one conversation, which closes it. Those in `taken` already have what this is for. */
+export function PeerChooser({ title, kinds, chosen, taken, onChoose, onClose }: {
+  title: string; kinds: PeerKind[]; chosen: string[]; taken: string[]; onChoose(peer: PeerEntry): void; onClose(): void;
+}) {
+  const { t } = useApp();
+  const { tools, notice, texts, rows, more } = usePeers(kinds, chosen);
+  return (
+    <Dialog title={title} onClose={onClose} actions={[{ text: t("web_cancel") }]}>
+      {(leave) => (
+        <>
+          {tools}
+          <Group>
+            {notice}
+            {rows.map((p) => {
+              const isTaken = taken.includes(p.id);
+              return <Row key={p.id} {...texts(p)} {...(isTaken && { subtitle: t("web_tasks_taken") })} disabled={isTaken} onClick={() => { onChoose(p); leave(); }} />;
+            })}
+          </Group>
+          {more && <p className="nk-hint">{more}</p>}
+        </>
+      )}
+    </Dialog>
   );
 }
 

@@ -69,6 +69,7 @@ export type FeatureOption =
   /** Entries are "id=number"; the id "*" stands for every other conversation. */
   | (OptionBase<"peer_numbers", string[]> & { groups: boolean; official: boolean; maxItems: number; min: number; max: number })
   | (OptionBase<"peer_groups", PeerGroup[]> & { groups: boolean; maxItems: number; maxPeers: number })
+  | (OptionBase<"peer_pictures", PeerPicture[]> & { groups: boolean; official: boolean; maxItems: number })
   /** Minutes since midnight. */
   | OptionBase<"time", number>
   /** #AARRGGBB, or "" for none. */
@@ -80,6 +81,9 @@ export type FeatureOption =
 
 /** Friends under a name, by the ids of the conversations. The picture is a data URL or empty. */
 export type PeerGroup = { name: string; peers: string[]; picture: string };
+
+/** A picture for a conversation, as a data URL. */
+export type PeerPicture = { peer: string; picture: string };
 
 export interface Feature {
   id: string;

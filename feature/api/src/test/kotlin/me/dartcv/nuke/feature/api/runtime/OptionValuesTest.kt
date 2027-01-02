@@ -5,6 +5,7 @@ import me.dartcv.nuke.feature.api.Option
 import me.dartcv.nuke.feature.api.OptionKind
 import me.dartcv.nuke.feature.api.OptionSpec
 import me.dartcv.nuke.feature.api.PeerGroup
+import me.dartcv.nuke.feature.api.PeerPicture
 import me.dartcv.nuke.feature.api.actionOption
 import me.dartcv.nuke.feature.api.boolOption
 import me.dartcv.nuke.feature.api.colorOption
@@ -15,6 +16,7 @@ import me.dartcv.nuke.feature.api.intOption
 import me.dartcv.nuke.feature.api.peerGroupsOption
 import me.dartcv.nuke.feature.api.peerListOption
 import me.dartcv.nuke.feature.api.peerNumbersOption
+import me.dartcv.nuke.feature.api.peerPicturesOption
 import me.dartcv.nuke.feature.api.secretOption
 import me.dartcv.nuke.feature.api.stringListOption
 import me.dartcv.nuke.feature.api.stringOption
@@ -178,6 +180,28 @@ class OptionValuesTest {
         assertEquals(listOf(PeerGroup("C", listOf("1@chatroom"))), OptionValues.parse(chats, listOf(json("C", listOf("1@chatroom")))))
         val schema = OptionValues.schema(OptionSpec("g", OptionKind.PEER_GROUPS, emptyList()), groups)
         assertEquals(listOf("peer_groups", emptyList<String>(), 2, 2), listOf("kind", "default", "maxItems", "maxPeers").map(schema::get))
+    }
+
+    @Test fun picturesForConversations() {
+        val pictures = peerPicturesOption(maxItems = 2, groups = false)
+        val cat = "data:image/webp;base64,AA=="
+        fun json(peer: Any? = "wxid_b", picture: Any? = cat) = mapOf("peer" to peer, "picture" to picture)
+        val parsed = OptionValues.parse(pictures, listOf(json(), json("wxid_c")))
+        assertEquals(listOf(PeerPicture("wxid_b", cat), PeerPicture("wxid_c", cat)), parsed)
+        assertEquals("what is stored can be read again", parsed, OptionValues.parse(pictures, OptionValues.toJson(pictures, parsed)))
+        assertEquals("ids stay out of logs", "[PeerPicture, PeerPicture]", parsed.toString())
+        val bad = listOf(
+            json(peer = null), json(peer = " "), json(peer = "7@chatroom"), json(peer = "gh_0123456789ab"),
+            json(picture = null), json(picture = ""), json(picture = "https://a/b"), json(picture = "data:image/png," + "x".repeat(32 * 1024)), "wxid_b", null,
+        )
+        for (one in bad) assertThrows("$one", IllegalArgumentException::class.java) { OptionValues.parse(pictures, listOf(one)) }
+        for (all in listOf(List(3) { json("wxid_$it") }, listOf(json(), json()), json())) {
+            assertThrows("$all", IllegalArgumentException::class.java) { OptionValues.parse(pictures, all) }
+        }
+        val all = listOf(json("7@chatroom"), json("gh_0123456789ab"))
+        assertEquals(listOf("7@chatroom", "gh_0123456789ab"), (OptionValues.parse(peerPicturesOption(official = true), all) as List<*>).map { (it as PeerPicture).peer })
+        val schema = OptionValues.schema(OptionSpec("p", OptionKind.PEER_PICTURES, emptyList()), pictures)
+        assertEquals(listOf("peer_pictures", emptyList<String>(), 2, false, false), listOf("kind", "default", "maxItems", "groups", "official").map(schema::get))
     }
 
     @Test fun numbersOfConversations() {

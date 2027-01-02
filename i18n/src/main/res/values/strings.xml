@@ -234,6 +234,13 @@
     <string name="web_groups_picture_first">The picture of the first friend. Tap to choose another</string>
     <string name="web_groups_picture_own">A picture of yours. Tap to change it</string>
     <string name="web_groups_picture_reset">Use the picture of the first friend</string>
+    <string name="web_tasks_edit">Edit task</string>
+    <string name="web_tasks_peer">Choose a chat</string>
+    <string name="web_tasks_peer_none">Friend, group or official account</string>
+    <string name="web_tasks_taken">Has a task already</string>
+    <string name="web_tasks_picture">Picture</string>
+    <string name="web_tasks_picture_none">Tap to choose one</string>
+    <string name="web_tasks_change">Tap to change</string>
     <string name="web_mcp_scope_admin_desc">To list features and settings it also needs Read, to change them Act in WeChat. A token limited to conversations cannot manage the module</string>
     <string name="web_appearance_desc">Theme, language, accent colour, background and vibration</string>
     <string name="web_theme">Theme</string>
@@ -1155,12 +1162,8 @@
     <string name="option_contacts_batch_delete_desc">The chats stay on this phone</string>
     <string name="option_contacts_round_avatars_corners_title">Corners (%)</string>
     <string name="option_contacts_round_avatars_corners_desc">10 is as in WeChat, 50 is round</string>
-    <string name="option_contacts_local_avatars_picture_title">Picture</string>
-    <string name="option_contacts_local_avatars_picture_desc">Choose one, then give it to somebody below; then the next</string>
-    <string name="option_contacts_local_avatars_give_title">Use this picture for</string>
-    <string name="option_contacts_local_avatars_give_desc">Friends, groups and official accounts</string>
-    <string name="option_contacts_local_avatars_take_back_title">Restore avatars</string>
-    <string name="option_contacts_local_avatars_take_back_desc">For those you choose</string>
+    <string name="option_contacts_local_avatars_pictures_title">New task</string>
+    <string name="option_contacts_local_avatars_pictures_desc">Choose a friend, a group or an official account, then a picture</string>
     <string name="option_contacts_auto_remark_format_title">Remark</string>
     <string name="option_contacts_auto_remark_format_desc">{name} stands for the nickname, {date} for today</string>
     <string name="option_contacts_auto_remark_date_format_title">Form of the date</string>
@@ -1197,7 +1200,6 @@
     <string name="contact_batch_send_ask">Send this text to %1$d chats? You can stop on the way, but not take back what was sent.</string>
     <string name="contact_batch_delete_ask">Delete %1$d friends? This cannot be undone: to get them back you have to send new friend requests.</string>
     <string name="contact_batch_rest">Choose the rest</string>
-    <string name="contact_picture_missing">Choose a picture first</string>
     <string name="notice_home_groups_full">This tab has as many chats as it can take</string>
     <string name="notice_home_batch_busy">Still at work on the last ones</string>
     <string name="notice_home_batch_none">There is no such chat</string>

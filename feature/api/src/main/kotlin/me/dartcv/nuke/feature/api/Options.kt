@@ -110,6 +110,18 @@ class PeerGroupsOption(val maxItems: Int, val maxPeers: Int, val groups: Boolean
     }
 }
 
+/** A picture for a conversation, by its id. [picture] is a data URL of at most [PeerGroupsOption.MAX_PICTURE]. */
+data class PeerPicture(val peer: String, val picture: String) {
+    override fun toString() = "PeerPicture"
+}
+
+/** Pictures for conversations as in [PeerListOption], one for each. The page makes them small. */
+class PeerPicturesOption(val maxItems: Int, val groups: Boolean, val official: Boolean) : Option<List<PeerPicture>>(emptyList()) {
+    init {
+        require(maxItems > 0) { "maxItems must be positive" }
+    }
+}
+
 fun boolOption(default: Boolean = false): BoolOption = BoolOption(default)
 
 fun intOption(default: Int, range: IntRange): IntOption = IntOption(default, range)
@@ -135,6 +147,8 @@ fun actionOption(): ActionOption = ActionOption()
 fun peerListOption(groups: Boolean = true, maxItems: Int = 200, official: Boolean = false): PeerListOption = PeerListOption(groups, maxItems, official)
 
 fun peerGroupsOption(maxItems: Int = 20, maxPeers: Int = 100, groups: Boolean = false): PeerGroupsOption = PeerGroupsOption(maxItems, maxPeers, groups)
+
+fun peerPicturesOption(maxItems: Int = 50, groups: Boolean = true, official: Boolean = false): PeerPicturesOption = PeerPicturesOption(maxItems, groups, official)
 
 fun peerNumbersOption(range: IntRange, groups: Boolean = true, maxItems: Int = 1000, official: Boolean = false): PeerNumbersOption =
     PeerNumbersOption(range, groups, maxItems, official)

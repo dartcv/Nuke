@@ -4,7 +4,7 @@ import me.dartcv.nuke.runtime.annotation.Category
 import me.dartcv.nuke.runtime.annotation.ProcessKind
 import me.dartcv.nuke.runtime.annotation.Stage
 
-enum class OptionKind { BOOL, INT, STRING, SECRET, ENUM, ENUM_SET, STRING_LIST, PEER_LIST, PEER_NUMBERS, PEER_GROUPS, TIME, COLOR, FILE, ACTION }
+enum class OptionKind { BOOL, INT, STRING, SECRET, ENUM, ENUM_SET, STRING_LIST, PEER_LIST, PEER_NUMBERS, PEER_GROUPS, PEER_PICTURES, TIME, COLOR, FILE, ACTION }
 
 /** An option's key and kind as the processor saw them; [values] are the enum value names for ENUM and ENUM_SET, else empty. */
 class OptionSpec(val key: String, val kind: OptionKind, val values: List<String>)

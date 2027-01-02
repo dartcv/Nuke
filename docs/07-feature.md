@@ -154,6 +154,7 @@ override fun FeatureScope.install() {
 | 会话列表 | `peerListOption(groups, maxItems, official)`；`official` 默认关闭，只有单凭会话 ID 就能工作的功能才打开，因为能力不认识公众号 | 好友、群聊、公众号分栏选择 |
 | 每个会话一个数字 | `peerNumbersOption(range, groups, maxItems, official)`，类型为 `Map<String, Int>`；键 `*` 代表其余会话，存储为 `会话ID=数字` 的列表 | 同上，每行一个数字框 |
 | 好友分组 | `peerGroupsOption(maxItems, maxPeers)`，类型为 `List<PeerGroup>`；存储为 `{name, peers, picture}` 的列表，名称不能重复，`picture` 是不超过 32 KiB 的 `data:` 图片或空 | 分组列表，每组可改名称、头像和好友 |
+| 每个会话一张图片 | `peerPicturesOption(maxItems, groups, official)`，类型为 `List<PeerPicture>`；存储为 `{peer, picture}` 的列表，每个会话只有一项，`picture` 是不超过 32 KiB 的 `data:` 图片 | 直接列在选项对话框里：每个会话一行，点开更换或删除，最后一行添加 |
 | 时刻 | `timeOption(hour, minute)`，类型为 `Int`，从零点起的分钟数 | 时和分两个数字框，24 小时制 |
 | 颜色 | `colorOption(default)`，类型为 `Int?`（ARGB），`null` 表示不设颜色；存储为 `#AARRGGBB`，空字符串表示不设 | 颜色对话框，含不透明度和“清除” |
 | 文件 | `fileOption(accept, maxBytes, side)`，类型为 `File?`；`accept` 是 MIME 类型，`side` 大于 0 时图片缩小到这个边长以内。存储为文件在功能文件夹里的位置 | 显示文件名，点一下用系统的文件选择器选取，旁边有“清除” |
