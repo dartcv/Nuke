@@ -9,14 +9,14 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.RelativeLayout
-import me.dartcv.nuke.feature.api.DialogButton
-import me.dartcv.nuke.feature.api.DialogContent
+
 import me.dartcv.nuke.feature.api.FeatureEntry
 import me.dartcv.nuke.feature.api.FeatureScope
 import me.dartcv.nuke.feature.api.enumSetOption
 import me.dartcv.nuke.feature.common.AddedViews
 import me.dartcv.nuke.feature.common.dp
 import me.dartcv.nuke.feature.common.filledIcon
+import me.dartcv.nuke.feature.common.onCloseUi
 import me.dartcv.nuke.i18n.R
 import me.dartcv.nuke.i18n.Strings
 import me.dartcv.nuke.query.defs.ConversationListQueries
@@ -27,7 +27,7 @@ import me.dartcv.nuke.runtime.annotation.Optional
 import me.dartcv.nuke.runtime.annotation.Requires
 import java.io.File
 
-/** A button over the conversations that opens what the user has chosen. It stays where the user drags it. */
+/** A button over the conversations with a menu of what the user has chosen. It stays where the user drags it. */
 @Feature(id = "home.quick_button", category = Category.HOME, hotToggle = true)
 @Requires(
     queries = [
@@ -45,31 +45,27 @@ object QuickButton : FeatureEntry {
     override fun FeatureScope.install() {
         val added = AddedViews(this)
         val place = Place(File(folder, "place"))
+        val menu = QuickMenu()
+        ui.onActivity { _, front -> if (!front) menu.close() }
+        onCloseUi(menu::close)
         var button: View? = null
         // The list is there as soon as it shows a conversation. In its page the button goes with it, and below a chat that opens.
         watchConversations {
             if (button?.isAttachedToWindow == true) return@watchConversations
             val page = conversationList()?.parent as? ViewGroup ?: return@watchConversations
-            if (button?.parent !== page) button = button(page, place).also { added.add(it, page) }
+            if (button?.parent !== page) button = button(page, place, menu).also { added.add(it, page) }
         }
     }
 
-    private fun FeatureScope.tapped() {
+    /** A single entry opens at once. Without any the button leads to where they are chosen. */
+    internal fun FeatureScope.tapped(showMenu: (List<Shortcut>) -> Unit) {
         val shortcuts = chosen(config[entries]).filter { has(it) }
-        if (shortcuts.size == 1) return open(shortcuts.single())
-        ui.dialog {
-            DialogContent(
-                Strings.get(R.string.feature_home_quick_button_title),
-                items = shortcuts.map { Strings.get(it.title) },
-                buttons = listOf(DialogButton(Strings.get(R.string.web_cancel))),
-                onItem = { open(shortcuts[it]) },
-            )
-        }
+        if (shortcuts.size > 1) showMenu(shortcuts) else open(shortcuts.singleOrNull() ?: Shortcut.SETTINGS)
     }
 
     internal fun chosen(entries: Set<Entry>): List<Shortcut> = Shortcut.entries.filter { shortcut -> entries.any { it.name == shortcut.name } }
 
-    private fun FeatureScope.button(page: ViewGroup, place: Place): View = ImageView(page.context).apply {
+    private fun FeatureScope.button(page: ViewGroup, place: Place, menu: QuickMenu): View = ImageView(page.context).apply {
         contentDescription = Strings.get(R.string.feature_home_quick_button_title)
         background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
@@ -83,7 +79,7 @@ object QuickButton : FeatureEntry {
         val size = context.dp(52f).toInt()
         layoutParams = RelativeLayout.LayoutParams(size, size)
         foregroundGravity = Gravity.CENTER
-        setOnClickListener { tapped() }
+        setOnClickListener { button -> tapped { menu.show(button, it, ::open) } }
         Drag(this, page) { x, y -> background { place.write(x, y) } }
         background { place.read().let { (x, y) -> post { Drag.move(this, page, x, y) } } }
     }
@@ -148,5 +144,5 @@ object QuickButton : FeatureEntry {
 
     /** Above the tabs at the right. */
     private val START = 0.94f to 0.82f
-    private const val GREEN = 0xFF07C160.toInt()
+    internal const val GREEN = 0xFF07C160.toInt()
 }

@@ -898,7 +898,7 @@
     <string name="feature_home_tab_bar_title">Bottom bar</string>
     <string name="feature_home_tab_bar_desc">Round corners, no labels, fewer tabs</string>
     <string name="feature_home_quick_button_title">Quick button</string>
-    <string name="feature_home_quick_button_desc">A button over the conversations that opens what you choose; drag it to move it</string>
+    <string name="feature_home_quick_button_desc">A button over the conversations with a menu of what you choose; drag it to move it</string>
     <string name="feature_home_side_panel_title">Side panel</string>
     <string name="feature_home_side_panel_desc">Swipe right on the conversations to open a panel with the date and shortcuts</string>
     <string name="home_mark_all_read_question">All conversations are marked as read, also on your other devices</string>
