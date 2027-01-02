@@ -84,7 +84,7 @@ class McpHostTest {
 
     @Test fun theReportNamesNoToken() {
         store.create(TokenSpec("secret name"))
-        assertEquals(mapOf("enabled" to false, "running" to false, "port" to 8722, "lan" to false, "tokens" to 1), host().report())
+        assertEquals(mapOf("enabled" to false, "running" to false, "port" to 8723, "lan" to false, "tokens" to 1), host().report())
     }
 
     @Test fun wrongSettingsChangeNothing() {

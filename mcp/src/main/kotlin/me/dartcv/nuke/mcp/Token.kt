@@ -30,7 +30,7 @@ data class Token(val id: String, val spec: TokenSpec, val createdAt: Long, val a
 
 data class McpSettings(
     val enabled: Boolean = false,
-    val port: Int = 8722,
+    val port: Int = 8723,
     /** Listens to the local network too, not only to this device. */
     val lan: Boolean = false,
     /** Destructive capabilities that the user opened to MCP. */

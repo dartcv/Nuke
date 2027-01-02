@@ -20,7 +20,7 @@ class McpStoreTest {
     private val store = open()
 
     @Test fun offUntilTheUserSaysOtherwise() {
-        assertEquals(McpSettings(enabled = false, port = 8722, lan = false, destructive = emptySet()), store.settings)
+        assertEquals(McpSettings(enabled = false, port = 8723, lan = false, destructive = emptySet()), store.settings)
         assertEquals(emptyList<Token>(), store.tokens())
         assertEquals(setOf(Scope.READ), TokenSpec("a").scopes)
         assertEquals(listOf(null, false, 60, null), TokenSpec("a").let { listOf(it.peers, it.messageEvents, it.callsPerMinute, it.expiresAt) })

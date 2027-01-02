@@ -452,7 +452,7 @@ test("one raw request at a time", async () => {
   expect(store.get()).toMatchObject({ sending: false, notice: null });
 });
 
-const mcp = (patch = {}) => ({ enabled: false, running: false, error: null, port: 8722, lan: false, addresses: [], safeMode: false, damaged: false, destructive: [], tokens: [], ...patch });
+const mcp = (patch = {}) => ({ enabled: false, running: false, error: null, port: 8723, lan: false, addresses: [], safeMode: false, damaged: false, destructive: [], tokens: [], ...patch });
 
 test("the MCP server is loaded when it is needed", async () => {
   await ready();
@@ -461,7 +461,7 @@ test("the MCP server is loaded when it is needed", async () => {
   await settle();
   take("module.mcp.get").resolve(mcp());
   await settle();
-  expect(store.get().mcp).toMatchObject({ port: 8722 });
+  expect(store.get().mcp).toMatchObject({ port: 8723 });
   void store.setMcp({ enabled: true });
   await settle();
   const set = take("module.mcp.set");
