@@ -104,7 +104,7 @@
 | 底部导航栏 | 圆角样式，可隐藏文字和不需要的标签 | `home.tab_bar` | beautify/MaterialTabView | beautify/replace-navigation-bar |
 | 精简“我”页面 | 隐藏“我”页面中不需要的入口 | `home.trim_me` | — | beautify/hide-me-tab-page-items, system/use-legacy-wallet-view-in-me-page |
 
-| 主页整页布局改造 | 用左侧快捷栏代替会话页顶栏并隐藏原生顶栏 | `home.rail_layout` | beautify/WeChatHomeLayout | home_screen_panel |
+| 主页整页布局改造 | 在会话列表左侧显示带时间和常用功能的竖栏，隐藏会话页的顶栏；其它三个标签页不变 | `home.rail_layout` | beautify/WeChatHomeLayout | home_screen_panel |
 ## 联系人与群
 
 | 功能 | 说明 | ID | 旧版 Nuke | WeKit |

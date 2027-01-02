@@ -18,8 +18,4 @@ object SystemExtraQueries {
 
     /** The copy of an ApplicationInfo that carries the extension flags. */
     object ApplicationInfoCopy : HostMethod("android.content.pm.ApplicationInfo", "<init>(android.content.pm.ApplicationInfo)")
-
-    /** The main screen of WeChat. */
-    object Launcher : HostClass("com.tencent.mm.ui.LauncherUI")
-
 }

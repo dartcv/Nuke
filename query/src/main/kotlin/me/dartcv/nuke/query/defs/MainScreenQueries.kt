@@ -8,6 +8,9 @@ import me.dartcv.nuke.runtime.annotation.QueryGroup
 /** What surrounds the conversations on the main screen. */
 @QueryGroup("main_screen")
 object MainScreenQueries {
+    /** Has the pages of the four tabs side by side, and scrolls to the one that it shows. */
+    object Pager : HostClass("com.tencent.mm.ui.base.CustomViewPager")
+
     /** The bar at the bottom. Its one child has a view for each of the four tabs, with the place of the tab as its tag. */
     object TabBar : HostClass("com.tencent.mm.ui.LauncherUIBottomTabView")
 
