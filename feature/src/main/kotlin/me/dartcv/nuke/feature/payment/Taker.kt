@@ -63,6 +63,9 @@ internal class Taker<T : Incoming>(private val scope: FeatureScope, private val 
     private val thanked = HashMap<String, Long>()
     private var nextAt = 0L
 
+    /** What is due, with what runs now at the front. */
+    private val due = ArrayDeque<() -> Unit>()
+
     val records = RecordBook(scope.folder)
 
     /** On the thread that stores messages. */
@@ -75,17 +78,35 @@ internal class Taker<T : Incoming>(private val scope: FeatureScope, private val 
     fun isOpen(item: T): Boolean = !book.has(item.msgId, item.sentAt)
 
     fun take(item: T, account: String, delayMs: Long, isWanted: (T) -> Boolean, tries: Int = 1) {
-        scope.post(turn(delayMs)) {
-            scope.background {
-                // The user may have changed something in the meantime.
-                if (scope.isClosed || !isWanted(item) || scope.accountNow() != account || !book.add(item.msgId, item.sentAt)) return@background
-                when (val result = rules.take(item)) {
-                    is CapResult.Ok -> result.value?.let { taken(item, it, account) }
-                    is CapResult.Err -> {
-                        if (result.error.isTooEarly) book.forget(item.msgId)
-                        if (result.error.isTooEarly && tries < TRIES) take(item, account, RETRY_MS, isWanted, tries + 1) else failed(item.title, result.error)
-                    }
-                }
+        scope.post(turn(delayMs)) { inTurn { takeNow(item, account, isWanted, tries) } }
+    }
+
+    private fun takeNow(item: T, account: String, isWanted: (T) -> Boolean, tries: Int) {
+        // The user may have changed something in the meantime.
+        if (scope.isClosed || !isWanted(item) || scope.accountNow() != account || !book.add(item.msgId, item.sentAt)) return
+        when (val result = rules.take(item)) {
+            is CapResult.Ok -> result.value?.let { taken(item, it, account) }
+            is CapResult.Err -> {
+                if (result.error.isTooEarly) book.forget(item.msgId)
+                if (result.error.isTooEarly && tries < TRIES) take(item, account, RETRY_MS, isWanted, tries + 1) else failed(item.title, result.error)
+            }
+        }
+    }
+
+    /** In the background, one [work] after the other: how one ends may decide about the next. Only the one that runs keeps a thread. */
+    private fun inTurn(work: () -> Unit) {
+        val isFirst = synchronized(due) { due.isEmpty().also { due += work } }
+        if (isFirst) runNext()
+    }
+
+    private fun runNext() {
+        val work = synchronized(due) { due.firstOrNull() } ?: return
+        scope.background {
+            try {
+                work()
+            } finally {
+                synchronized(due) { due.removeFirst() }
+                runNext()
             }
         }
     }

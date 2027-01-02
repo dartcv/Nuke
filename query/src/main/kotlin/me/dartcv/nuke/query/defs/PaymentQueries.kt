@@ -1,5 +1,7 @@
 package me.dartcv.nuke.query.defs
 
+import me.dartcv.nuke.query.HostClass
+import me.dartcv.nuke.query.HostField
 import me.dartcv.nuke.query.HostMethod
 import me.dartcv.nuke.query.MethodQuery
 import me.dartcv.nuke.runtime.annotation.DependsOn
@@ -12,6 +14,8 @@ import java.lang.reflect.Modifier
  */
 @QueryGroup("payment")
 object PaymentQueries {
+    private const val RED_PACKET_PAGE = "com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNotHookReceiveUI"
+
     /** Of the request that WeChat sends when the user taps a red packet: whether there is still something in it. Takes nothing. */
     object RedPacketAsked : MethodQuery(version = 1, {
         matcher {
@@ -91,6 +95,18 @@ object PaymentQueries {
             usingEqStrings("HH:mm")
         }
     })
+
+    /**
+     * The page with the button that opens a red packet. WeChat 8.0.81 has a newer one as well and chooses by a switch of its server; this
+     * one works whatever the switch says. Its Intent names the red packet by "key_native_url", and it asks the server by itself.
+     */
+    object RedPacketPage : HostClass(RED_PACKET_PAGE)
+
+    /** Gets the end of each request of that page, on the main thread. */
+    object RedPacketPageEnd : HostMethod(RED_PACKET_PAGE, "boolean onSceneEnd(int, int, String, *)")
+
+    /** The button, the only one there. */
+    object RedPacketButton : HostField(RED_PACKET_PAGE, "android.widget.Button *")
 
     /** The page on which the user sends a red packet. Its Intent says for whom: "key_type" is 0 for one friend and 1 for several people. */
     object SendRedPacketPage : HostMethod("com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNewPrepareUI", "void onCreate(android.os.Bundle)")

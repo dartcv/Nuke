@@ -948,6 +948,10 @@
     <string name="option_payment_open_red_packets_kinds_private">好友发的红包</string>
     <string name="option_payment_open_red_packets_kinds_exclusive">群里的专属红包</string>
     <string name="option_payment_open_red_packets_kinds_own">自己发的群红包</string>
+    <string name="option_payment_open_red_packets_method_title">领取方式</string>
+    <string name="option_payment_open_red_packets_method_desc">模拟点击会弹出微信的红包页，替你按“开”，领完自动关闭，会打断你正在做的事。只有微信显示在屏幕上时才能领。微信仍可能发现不是手指点的</string>
+    <string name="option_payment_open_red_packets_method_request">网络请求</string>
+    <string name="option_payment_open_red_packets_method_click">模拟点击</string>
     <string name="option_payment_open_red_packets_only_title">只在这些聊天里领取</string>
     <string name="option_payment_open_red_packets_only_desc">不选就是全部聊天</string>
     <string name="option_payment_open_red_packets_except_title">这些聊天里不领取</string>
@@ -958,6 +962,8 @@
     <string name="option_payment_open_red_packets_delay_ms_desc">1000毫秒等于1秒</string>
     <string name="option_payment_open_red_packets_random_delay_ms_title">随机多等，最多（毫秒）</string>
     <string name="option_payment_open_red_packets_random_delay_ms_desc">让每次等待的时间不一样</string>
+    <string name="option_payment_open_red_packets_group_pause_seconds_title">同一个群领到后，多久内不再领（秒）</string>
+    <string name="option_payment_open_red_packets_group_pause_seconds_desc">这段时间里跳过这个群的新红包，0代表不限制。发给你的专属红包照领，跳过的可以点“补领历史红包”领取</string>
     <string name="option_payment_open_red_packets_quiet_hours_title">免打扰时段</string>
     <string name="option_payment_open_red_packets_quiet_hours_desc">这段时间收到的红包不领</string>
     <string name="option_payment_open_red_packets_quiet_from_title">时段开始</string>
@@ -1005,6 +1011,10 @@
     <string name="payment_open_red_packets_empty">已被领完</string>
     <string name="payment_open_red_packets_none">没有可以补领的红包</string>
     <string name="payment_open_red_packets_question">要依次打开最近24小时里的红包吗？最多%1$d个，已经领过的不受影响。</string>
+    <string name="payment_open_red_packets_not_in_front">微信不在屏幕上，没有领取</string>
+    <string name="payment_open_red_packets_busy">屏幕上还有另一个红包页，没有领取</string>
+    <string name="payment_open_red_packets_no_page">这个版本的微信里没有找到红包页，不能模拟点击</string>
+    <string name="payment_open_red_packets_closed">红包页在领取前被关掉了</string>
     <string name="payment_open_gifts_record">礼物</string>
     <string name="payment_open_gifts_taken">已打开，请到聊天里收下</string>
     <string name="payment_open_gifts_taken_toast">%1$s：已打开，请到聊天里收下</string>

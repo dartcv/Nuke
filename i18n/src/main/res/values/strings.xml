@@ -949,6 +949,10 @@
     <string name="option_payment_open_red_packets_kinds_private">From friends</string>
     <string name="option_payment_open_red_packets_kinds_exclusive">In groups, for you alone</string>
     <string name="option_payment_open_red_packets_kinds_own">Your own in groups</string>
+    <string name="option_payment_open_red_packets_method_title">How to open them</string>
+    <string name="option_payment_open_red_packets_method_desc">Pressing the button brings up WeChat\'s page of the red packet, opens it there and closes the page again, which interrupts what you are doing. It only works while WeChat is on the screen, and WeChat may still notice that nobody touched the button</string>
+    <string name="option_payment_open_red_packets_method_request">With a request</string>
+    <string name="option_payment_open_red_packets_method_click">Press the button for me</string>
     <string name="option_payment_open_red_packets_only_title">Only in these chats</string>
     <string name="option_payment_open_red_packets_only_desc">All chats when nothing is chosen</string>
     <string name="option_payment_open_red_packets_except_title">Never in these chats</string>
@@ -959,6 +963,8 @@
     <string name="option_payment_open_red_packets_delay_ms_desc">1000 is a second</string>
     <string name="option_payment_open_red_packets_random_delay_ms_title">Random extra wait up to (ms)</string>
     <string name="option_payment_open_red_packets_random_delay_ms_desc">So that the time differs from packet to packet</string>
+    <string name="option_payment_open_red_packets_group_pause_seconds_title">Pause in a group after taking one (s)</string>
+    <string name="option_payment_open_red_packets_group_pause_seconds_desc">New red packets in that group are left alone for so long; 0 for no pause. Those for you alone are still opened, and Open older ones finds what was left</string>
     <string name="option_payment_open_red_packets_quiet_hours_title">Quiet hours</string>
     <string name="option_payment_open_red_packets_quiet_hours_desc">Red packets that arrive in this time stay closed</string>
     <string name="option_payment_open_red_packets_quiet_from_title">Quiet from</string>
@@ -1006,6 +1012,10 @@
     <string name="payment_open_red_packets_empty">Nothing was left</string>
     <string name="payment_open_red_packets_none">There are no red packets to open</string>
     <string name="payment_open_red_packets_question">Open up to %1$d red packets of the last 24 hours, one after the other? What you have opened already stays as it is.</string>
+    <string name="payment_open_red_packets_not_in_front">WeChat was not on the screen</string>
+    <string name="payment_open_red_packets_busy">Another red packet was on the screen</string>
+    <string name="payment_open_red_packets_no_page">The page for red packets was not found in this version of WeChat, so the button cannot be pressed</string>
+    <string name="payment_open_red_packets_closed">The page was closed before the red packet was opened</string>
     <string name="payment_open_gifts_record">Gift</string>
     <string name="payment_open_gifts_taken">Opened. Accept it in the chat</string>
     <string name="payment_open_gifts_taken_toast">%1$s: opened, accept it in the chat</string>

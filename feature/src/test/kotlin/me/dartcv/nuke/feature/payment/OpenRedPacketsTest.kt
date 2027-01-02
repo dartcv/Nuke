@@ -20,9 +20,10 @@ import java.time.LocalTime
 class OpenRedPacketsTest {
     @Suppress("unused", "PropertyName")
     class Message(val field_msgSvrId: Long, val field_talker: String, more: String = "", val field_isSend: Int = 0, val field_createTime: Long = 1_000_000_000_000, title: String = "Good luck") {
+        val field_msgId = 100 + field_msgSvrId
         val field_type = 436207665
         val field_content = (if (field_isSend == 0 && "@chatroom" in field_talker) "wxid_x:\n" else "") +
-            "<msg><appmsg><wcpayinfo><nativeurl>wxpay://a</nativeurl><receivertitle><![CDATA[$title]]></receivertitle>$more</wcpayinfo></appmsg></msg>"
+            "<msg><appmsg><wcpayinfo><nativeurl>wxpay://c2cbizmessagehandler/hongbao/receivehongbao?sendid=s$field_msgSvrId</nativeurl><receivertitle><![CDATA[$title]]></receivertitle>$more</wcpayinfo></appmsg></msg>"
     }
 
     @Suppress("UNUSED_PARAMETER")
@@ -147,6 +148,49 @@ class OpenRedPacketsTest {
         run()
         assertEquals(1, sent.size)
         assertEquals(true, "Thanks for 12.30" in sent.single())
+    }
+
+    @Test fun restsInAGroupAfterOneWasTaken() {
+        var at = 1_000_000_060_000
+        OpenRedPackets.now = { at }
+        scope.change(OpenRedPackets.groupPauseSeconds, 60)
+        scope.install(OpenRedPackets)
+        arrive(Message(1, GROUP), Message(2, GROUP))
+        run()
+        assertEquals("also one that was waiting already", listOf("1"), opened)
+        arrive(
+            Message(3, GROUP), Message(4, GROUP, field_isSend = 1), Message(5, GROUP, "<exclusive_recv_username>me</exclusive_recv_username>"),
+            Message(6, "2@chatroom"), Message(7, "wxid_a"), Message(8, "wxid_a"),
+        )
+        run()
+        assertEquals("other chats and those for the user alone", listOf("1", "5", "6", "7", "8"), opened)
+        at += 60_000
+        arrive(Message(9, GROUP))
+        run()
+        assertEquals("9", opened.last())
+    }
+
+    @Test fun doesNotRestWhenThereWasNothingToTake() {
+        scope.change(OpenRedPackets.groupPauseSeconds, 60)
+        scope.install(OpenRedPackets)
+        answer = { CapResult.Ok(OpenRedPacket.Response(State.EMPTY, 0)) }
+        arrive(Message(1, GROUP), Message(2, GROUP))
+        run()
+        assertEquals(listOf("1", "2"), opened)
+    }
+
+    @Test fun waitsForHowTheOneBeforeEnds() {
+        scope.change(OpenRedPackets.groupPauseSeconds, 60)
+        scope.install(OpenRedPackets)
+        arrive(Message(1, GROUP), Message(2, GROUP))
+        val (first, second) = scope.posted.map { it.second }
+        answer = {
+            second()
+            assertEquals("the second one is due, but the first is not through", 0, opened.size)
+            CapResult.Ok(OpenRedPacket.Response(State.TAKEN, 1))
+        }
+        first()
+        assertEquals(listOf("1"), opened)
     }
 
     private companion object {

@@ -3,6 +3,7 @@ package me.dartcv.nuke.capability.impl.payment
 import me.dartcv.nuke.capability.client.ErrorCode
 import me.dartcv.nuke.capability.spi.Reply
 import me.dartcv.nuke.host.reflect.Members
+import me.dartcv.nuke.host.service.isAnsweredByPay
 import me.dartcv.nuke.query.QueryResults
 import me.dartcv.nuke.query.SingleMethodQuery
 import me.dartcv.nuke.query.defs.MessageQueries
@@ -20,7 +21,7 @@ internal class PaymentQueue(private val hooks: HookService, private val queries:
     /** [answer] is null when the server refused or was not reached. */
     class End(val kind: Int, val code: Int, val text: String?, val answer: JSONObject?) {
         /** Whether the server has seen the request for certain; otherwise nobody knows what it did. */
-        val isAnswered: Boolean get() = kind == OK || kind == SERVER || kind == REFUSED
+        val isAnswered: Boolean get() = isAnsweredByPay(kind)
 
         /** What WeChat would have shown to the user. */
         val message: String get() = text?.ifBlank { null } ?: "WeChat Pay refused without a reason ($kind, $code)"
@@ -62,12 +63,5 @@ internal class PaymentQueue(private val hooks: HookService, private val queries:
             throw t
         }
         if (!taken && waiting.remove(request) != null) reply.err(ErrorCode.NOT_READY, "WeChat did not take the request", retryable = true)
-    }
-
-    private companion object {
-        /** Kinds of errors, as WeChat counts them; the last is its payment requests' own. */
-        const val OK = 0
-        const val SERVER = 4
-        const val REFUSED = 1000
     }
 }
