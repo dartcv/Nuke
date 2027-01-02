@@ -19,13 +19,16 @@ import me.dartcv.nuke.runtime.annotation.Requires
     capabilities = [MarkRead::class],
 )
 object MarkAllRead : FeatureEntry {
-    override fun FeatureScope.install() = addToPlusMenu(R.string.feature_home_mark_all_read_title, "filled_done2") {
-        confirm(Strings.get(R.string.feature_home_mark_all_read_title), Strings.get(R.string.home_mark_all_read_question)) {
-            caps.newCall(MarkRead, MarkRead.Request()).enqueue {
-                when (it) {
-                    is CapResult.Ok -> ui.toast(R.string.notice_mark_all_read_done, it.value.marked)
-                    is CapResult.Err -> ui.toast(R.string.notice_mark_all_read_failed)
-                }
+    override fun FeatureScope.install() = addToPlusMenu(R.string.feature_home_mark_all_read_title, "filled_done2") { markAllRead() }
+}
+
+/** Asks the user first. Needs [MarkRead]. */
+internal fun FeatureScope.markAllRead() {
+    confirm(Strings.get(R.string.feature_home_mark_all_read_title), Strings.get(R.string.home_mark_all_read_question)) {
+        caps.newCall(MarkRead, MarkRead.Request()).enqueue {
+            when (it) {
+                is CapResult.Ok -> ui.toast(R.string.notice_mark_all_read_done, it.value.marked)
+                is CapResult.Err -> ui.toast(R.string.notice_mark_all_read_failed)
             }
         }
     }

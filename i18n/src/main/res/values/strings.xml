@@ -1078,9 +1078,23 @@
     <string name="option_home_quick_button_entries_pay">Payment code</string>
     <string name="option_home_quick_button_entries_services">Services</string>
     <string name="option_home_quick_button_entries_moments">Moments</string>
+    <string name="option_home_quick_button_entries_channels">Channels</string>
+    <string name="option_home_quick_button_entries_mini_programs">Mini programs</string>
     <string name="option_home_quick_button_entries_favorites">Favorites</string>
+    <string name="option_home_quick_button_entries_cards">Cards &amp; offers</string>
+    <string name="option_home_quick_button_entries_stickers">Stickers</string>
+    <string name="option_home_quick_button_entries_search">Search</string>
     <string name="option_home_quick_button_entries_chat">Open a chat</string>
+    <string name="option_home_quick_button_entries_add_friend">Add contacts</string>
+    <string name="option_home_quick_button_entries_qr_code">My QR code</string>
+    <string name="option_home_quick_button_entries_labels">Tags</string>
+    <string name="option_home_quick_button_entries_mark_read">Mark all read</string>
+    <string name="option_home_quick_button_entries_wechat_settings">WeChat settings</string>
     <string name="option_home_quick_button_entries_settings">Settings of the module</string>
+    <string name="option_home_quick_button_entries_restart">Restart WeChat</string>
+    <string name="option_home_quick_button_entries_stop">Stop WeChat</string>
+    <string name="option_home_quick_button_own_title">Entries of your own</string>
+    <string name="option_home_quick_button_own_desc">One per line, as name=full class name of a WeChat page</string>
     <string name="home_unpin">Unpin</string>
     <string name="home_unmute">Unmute</string>
     <string name="home_delete_history_question">Delete the chat?</string>
@@ -1228,6 +1242,7 @@
     <string name="contact_batch_delete_ask">Delete %1$d friends? This cannot be undone: to get them back you have to send new friend requests.</string>
     <string name="contact_batch_rest">Choose the rest</string>
     <string name="notice_home_groups_full">This tab has as many chats as it can take</string>
+    <string name="notice_home_quick_button_missing">WeChat has no page for “%1$s”</string>
     <string name="notice_home_batch_busy">Still at work on the last ones</string>
     <string name="notice_home_batch_none">There is no such chat</string>
     <string name="notice_home_batch_done">%1$d chats done</string>

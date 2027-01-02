@@ -9,10 +9,11 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.RelativeLayout
-
+import me.dartcv.nuke.capability.spec.conversation.MarkRead
 import me.dartcv.nuke.feature.api.FeatureEntry
 import me.dartcv.nuke.feature.api.FeatureScope
 import me.dartcv.nuke.feature.api.enumSetOption
+import me.dartcv.nuke.feature.api.stringListOption
 import me.dartcv.nuke.feature.common.AddedViews
 import me.dartcv.nuke.feature.common.dp
 import me.dartcv.nuke.feature.common.filledIcon
@@ -36,11 +37,19 @@ import java.io.File
         ConversationListQueries.OpenChat::class,
     ],
 )
-@Optional(queries = [PageQueries.Scan::class, PageQueries.PayCode::class, PageQueries.Services::class, PageQueries.Moments::class, PageQueries.Favorites::class])
+@Optional(
+    queries = [
+        PageQueries.Scan::class, PageQueries.PayCode::class, PageQueries.Services::class, PageQueries.Moments::class, PageQueries.Channels::class,
+        PageQueries.MiniPrograms::class, PageQueries.Favorites::class, PageQueries.Cards::class, PageQueries.Stickers::class, PageQueries.Search::class,
+        PageQueries.AddFriend::class, PageQueries.QrCode::class, PageQueries.Labels::class, PageQueries.Settings::class,
+    ],
+    capabilities = [MarkRead::class],
+)
 object QuickButton : FeatureEntry {
-    enum class Entry { SCAN, PAY, SERVICES, MOMENTS, FAVORITES, CHAT, SETTINGS }
+    val entries = enumSetOption(Shortcut.SCAN, Shortcut.PAY, Shortcut.SETTINGS)
 
-    val entries = enumSetOption(Entry.SCAN, Entry.PAY, Entry.SETTINGS)
+    /** More of them, each as [OwnEntry] reads it. */
+    val own = stringListOption(maxItems = 20)
 
     override fun FeatureScope.install() {
         val added = AddedViews(this)
@@ -58,12 +67,11 @@ object QuickButton : FeatureEntry {
     }
 
     /** A single entry opens at once. Without any the button leads to where they are chosen. */
-    internal fun FeatureScope.tapped(showMenu: (List<Shortcut>) -> Unit) {
-        val shortcuts = chosen(config[entries]).filter { has(it) }
-        if (shortcuts.size > 1) showMenu(shortcuts) else open(shortcuts.singleOrNull() ?: Shortcut.SETTINGS)
+    internal fun FeatureScope.tapped(showMenu: (List<MenuEntry>) -> Unit) {
+        val all = shortcuts(config[entries]).map { MenuEntry(Strings.get(it.title), it.icon) { open(it) } } +
+            config[own].mapNotNull(OwnEntry::of).map { MenuEntry(it.name, "outlined_link_svg") { open(it) } }
+        if (all.size > 1) showMenu(all) else all.singleOrNull()?.onTap?.invoke() ?: open(Shortcut.SETTINGS)
     }
-
-    internal fun chosen(entries: Set<Entry>): List<Shortcut> = Shortcut.entries.filter { shortcut -> entries.any { it.name == shortcut.name } }
 
     private fun FeatureScope.button(page: ViewGroup, place: Place, menu: QuickMenu): View = ImageView(page.context).apply {
         contentDescription = Strings.get(R.string.feature_home_quick_button_title)
@@ -79,7 +87,7 @@ object QuickButton : FeatureEntry {
         val size = context.dp(52f).toInt()
         layoutParams = RelativeLayout.LayoutParams(size, size)
         foregroundGravity = Gravity.CENTER
-        setOnClickListener { button -> tapped { menu.show(button, it, ::open) } }
+        setOnClickListener { button -> tapped { menu.show(button, it) } }
         Drag(this, page) { x, y -> background { place.write(x, y) } }
         background { place.read().let { (x, y) -> post { Drag.move(this, page, x, y) } } }
     }

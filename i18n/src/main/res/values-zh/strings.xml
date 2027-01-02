@@ -1077,9 +1077,23 @@
     <string name="option_home_quick_button_entries_pay">收付款</string>
     <string name="option_home_quick_button_entries_services">服务</string>
     <string name="option_home_quick_button_entries_moments">朋友圈</string>
+    <string name="option_home_quick_button_entries_channels">视频号</string>
+    <string name="option_home_quick_button_entries_mini_programs">小程序</string>
     <string name="option_home_quick_button_entries_favorites">收藏</string>
+    <string name="option_home_quick_button_entries_cards">卡包</string>
+    <string name="option_home_quick_button_entries_stickers">表情商店</string>
+    <string name="option_home_quick_button_entries_search">搜索</string>
     <string name="option_home_quick_button_entries_chat">打开会话</string>
+    <string name="option_home_quick_button_entries_add_friend">添加朋友</string>
+    <string name="option_home_quick_button_entries_qr_code">我的二维码</string>
+    <string name="option_home_quick_button_entries_labels">标签管理</string>
+    <string name="option_home_quick_button_entries_mark_read">全部已读</string>
+    <string name="option_home_quick_button_entries_wechat_settings">微信设置</string>
     <string name="option_home_quick_button_entries_settings">模块设置</string>
+    <string name="option_home_quick_button_entries_restart">重启微信</string>
+    <string name="option_home_quick_button_entries_stop">停止微信</string>
+    <string name="option_home_quick_button_own_title">自定义入口</string>
+    <string name="option_home_quick_button_own_desc">每行一个，格式为“名称=微信页面的完整类名”</string>
     <string name="home_unpin">取消置顶</string>
     <string name="home_unmute">取消免打扰</string>
     <string name="home_delete_history_question">删除聊天？</string>
@@ -1227,6 +1241,7 @@
     <string name="contact_batch_delete_ask">确定删除%1$d位好友？删除后无法恢复，只能重新申请添加</string>
     <string name="contact_batch_rest">选择剩余的人</string>
     <string name="notice_home_groups_full">该分组的会话已达上限</string>
+    <string name="notice_home_quick_button_missing">微信里没有“%1$s”对应的页面</string>
     <string name="notice_home_batch_busy">上一次批量操作仍在进行</string>
     <string name="notice_home_batch_none">没有符合条件的会话</string>
     <string name="notice_home_batch_done">已处理%1$d个会话</string>

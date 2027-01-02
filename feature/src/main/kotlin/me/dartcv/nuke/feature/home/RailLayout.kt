@@ -80,7 +80,7 @@ object RailLayout : FeatureEntry {
             elevation = activity.dp(6f)
             tag = "nuke_home_rail"
         }
-        for (shortcut in Shortcut.entries.filter { has(it) }) {
+        for (shortcut in shortcuts(setOf(Shortcut.SCAN, Shortcut.PAY, Shortcut.SERVICES, Shortcut.MOMENTS, Shortcut.FAVORITES, Shortcut.CHAT, Shortcut.SETTINGS))) {
             val label = TextView(activity).apply {
                 text = shortLabel(shortcut)
                 textSize = 10f

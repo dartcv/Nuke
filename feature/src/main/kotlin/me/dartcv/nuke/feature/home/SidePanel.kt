@@ -93,7 +93,7 @@ object SidePanel : FeatureEntry {
             setPadding(side, activity.dp(64f).toInt(), side, side)
             setBackgroundColor(if (night) 0xFF191919.toInt() else Color.WHITE)
             addView(line(activity, DateFormat.getDateInstance(DateFormat.FULL).format(Date()), 20f, night))
-            for (shortcut in Shortcut.entries.filter { has(it) }) addView(
+            for (shortcut in shortcuts(setOf(Shortcut.SCAN, Shortcut.PAY, Shortcut.SERVICES, Shortcut.MOMENTS, Shortcut.FAVORITES, Shortcut.CHAT, Shortcut.SETTINGS))) addView(
                 line(activity, Strings.get(shortcut.title), 16f, night).apply {
                     val icon = activity.hostIcon(shortcut.icon).takeIf { it != 0 }?.let(activity::getDrawable)?.mutate()
                     val size = activity.dp(24f).toInt()

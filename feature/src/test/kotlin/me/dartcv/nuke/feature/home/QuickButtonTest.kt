@@ -1,9 +1,9 @@
 package me.dartcv.nuke.feature.home
 
 import me.dartcv.nuke.feature.FakeScope
-import me.dartcv.nuke.feature.home.QuickButton.Entry
 import me.dartcv.nuke.query.defs.PageQueries
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -11,27 +11,44 @@ import java.io.File
 
 class QuickButtonTest {
     @get:Rule val folder = TemporaryFolder()
+    private val scope = FakeScope(mapOf(PageQueries.PayCode to Any::class.java, PageQueries.Search to Any::class.java))
 
-    @Test fun eachEntryIsAShortcut() {
-        assertEquals(Shortcut.entries, QuickButton.chosen(Entry.entries.toSet()))
-        assertEquals(listOf(Shortcut.PAY, Shortcut.CHAT), QuickButton.chosen(setOf(Entry.CHAT, Entry.PAY)))
+    @Test fun offersWhatThisWeChatHas() {
+        assertEquals(listOf(Shortcut.PAY), scope.shortcuts(setOf(Shortcut.PAY, Shortcut.SCAN)))
+        assertEquals(
+            "those without a page are always there, in the order of the menu",
+            listOf(Shortcut.PAY, Shortcut.SEARCH, Shortcut.CHAT, Shortcut.MARK_READ, Shortcut.SETTINGS, Shortcut.RESTART, Shortcut.STOP),
+            scope.shortcuts(Shortcut.entries.toSet()),
+        )
     }
 
     @Test fun aTapOpensTheMenuUnlessThereIsOneEntry() {
-        val scope = FakeScope(mapOf(PageQueries.PayCode to Any::class.java))
-        val menus = ArrayList<List<Shortcut>>()
-        fun tap(vararg entries: Entry) = with(QuickButton) {
+        val menus = ArrayList<List<MenuEntry>>()
+        fun tap(vararg entries: Shortcut, own: List<String> = emptyList()) = with(QuickButton) {
             scope.values[QuickButton.entries] = entries.toSet()
+            scope.values[QuickButton.own] = own
             scope.tapped { menus += it }
         }
-        tap(Entry.SETTINGS, Entry.PAY, Entry.SCAN)
-        assertEquals("this WeChat has no page to scan", listOf(listOf(Shortcut.PAY, Shortcut.SETTINGS)), menus)
+        tap(Shortcut.SETTINGS, Shortcut.PAY, Shortcut.SCAN)
+        assertEquals("this WeChat has no page to scan", listOf("outlined_wechatpay", "outlined_tool"), menus.single().map { it.icon })
         assertEquals(0, scope.settingsOpened)
-        tap(Entry.SETTINGS, Entry.SCAN)
+        menus.single().last().onTap()
         assertEquals(1, scope.settingsOpened)
+        tap(Shortcut.SETTINGS, Shortcut.SCAN)
+        assertEquals(2, scope.settingsOpened)
         tap()
-        assertEquals("where the entries are chosen", 2, scope.settingsOpened)
-        assertEquals(1 to 0, menus.size to scope.dialogs.size)
+        assertEquals("where the entries are chosen", 3, scope.settingsOpened)
+        tap(Shortcut.SETTINGS, own = listOf("Steps = com.tencent.mm.plugin.exdevice.ui.ExdeviceRankInfoUI", "nonsense"))
+        assertEquals("what is no entry is left out", "Steps", menus.last().last().title)
+        assertEquals(2 to 2, menus.size to menus.last().size)
+    }
+
+    @Test fun readsTheEntriesOfTheUser() {
+        val entry = OwnEntry.of(" Steps = com.tencent.mm.plugin.exdevice.ui.Rank\$UI ")!!
+        assertEquals("Steps" to "com.tencent.mm.plugin.exdevice.ui.Rank\$UI", entry.name to entry.page)
+        for (wrong in listOf("", "Steps", "=com.tencent.mm.ui.LauncherUI", "Steps=", "Steps=LauncherUI", "Steps=com.tencent mm", "Steps=https://a.b/c", "Steps=com..mm")) {
+            assertNull(wrong, OwnEntry.of(wrong))
+        }
     }
 
     @Test fun remembersItsPlace() {

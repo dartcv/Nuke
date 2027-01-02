@@ -1077,9 +1077,23 @@
     <string name="option_home_quick_button_entries_pay">收付款</string>
     <string name="option_home_quick_button_entries_services">服務</string>
     <string name="option_home_quick_button_entries_moments">朋友圈</string>
+    <string name="option_home_quick_button_entries_channels">視訊號</string>
+    <string name="option_home_quick_button_entries_mini_programs">小程式</string>
     <string name="option_home_quick_button_entries_favorites">收藏</string>
+    <string name="option_home_quick_button_entries_cards">卡包</string>
+    <string name="option_home_quick_button_entries_stickers">貼圖商店</string>
+    <string name="option_home_quick_button_entries_search">搜尋</string>
     <string name="option_home_quick_button_entries_chat">開啟對話</string>
+    <string name="option_home_quick_button_entries_add_friend">新增朋友</string>
+    <string name="option_home_quick_button_entries_qr_code">我的 QR Code</string>
+    <string name="option_home_quick_button_entries_labels">標籤管理</string>
+    <string name="option_home_quick_button_entries_mark_read">全部已讀</string>
+    <string name="option_home_quick_button_entries_wechat_settings">微信設定</string>
     <string name="option_home_quick_button_entries_settings">模組設定</string>
+    <string name="option_home_quick_button_entries_restart">重新啟動微信</string>
+    <string name="option_home_quick_button_entries_stop">停止微信</string>
+    <string name="option_home_quick_button_own_title">自訂入口</string>
+    <string name="option_home_quick_button_own_desc">每行一個，格式為「名稱=微信頁面的完整類別名稱」</string>
     <string name="home_unpin">取消置頂</string>
     <string name="home_unmute">取消免打擾</string>
     <string name="home_delete_history_question">刪除聊天？</string>
@@ -1227,6 +1241,7 @@
     <string name="contact_batch_delete_ask">確定刪除%1$d位好友？刪除後無法復原，只能重新申請加入</string>
     <string name="contact_batch_rest">選擇剩餘的人</string>
     <string name="notice_home_groups_full">該分組的對話已達上限</string>
+    <string name="notice_home_quick_button_missing">微信裡沒有「%1$s」對應的頁面</string>
     <string name="notice_home_batch_busy">上一次批次操作仍在進行</string>
     <string name="notice_home_batch_none">沒有符合條件的對話</string>
     <string name="notice_home_batch_done">已處理%1$d個對話</string>

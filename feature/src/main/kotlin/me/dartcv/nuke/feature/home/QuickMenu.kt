@@ -17,12 +17,14 @@ import android.widget.TextView
 import me.dartcv.nuke.feature.common.dp
 import me.dartcv.nuke.feature.common.hostIcon
 import me.dartcv.nuke.feature.common.isNight
-import me.dartcv.nuke.i18n.Strings
 
 /** A part of the window, in pixels. */
 internal data class Area(val left: Int, val top: Int, val right: Int, val bottom: Int) {
     val middle: Int get() = (left + right) / 2
 }
+
+/** [icon] is the name of one of WeChat's drawables without its beginning "icons_". */
+internal class MenuEntry(val title: String, val icon: String, val onTap: () -> Unit)
 
 internal data class MenuPlace(val left: Int, val top: Int, val height: Int, val isAbove: Boolean)
 
@@ -53,7 +55,7 @@ internal class QuickMenu {
     }
 
     /** [button] is right on the page that the menu has for itself. */
-    fun show(button: View, shortcuts: List<Shortcut>, onTap: (Shortcut) -> Unit) {
+    fun show(button: View, entries: List<MenuEntry>) {
         close()
         val context = button.context
         val page = (button.parent as View).let { view ->
@@ -68,10 +70,10 @@ internal class QuickMenu {
         val around = Area(left - beside, top, left + button.width + beside, top + button.height)
 
         val isAtRight = around.middle > page.middle
-        val rows = shortcuts.map { shortcut ->
-            row(context, shortcut, isAtRight) {
+        val rows = entries.map { entry ->
+            row(context, entry, isAtRight) {
                 close()
-                onTap(shortcut)
+                entry.onTap()
             }
         }
         val column = LinearLayout(context).apply {
@@ -109,10 +111,10 @@ internal class QuickMenu {
         button.animate().rotation(45f).setDuration(FADE_MS)
     }
 
-    private fun row(context: Context, shortcut: Shortcut, isAtRight: Boolean, onTap: () -> Unit) = LinearLayout(context).apply {
+    private fun row(context: Context, entry: MenuEntry, isAtRight: Boolean, onTap: () -> Unit) = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
         val name = TextView(context).apply {
-            text = Strings.get(shortcut.title)
+            text = entry.title
             textSize = 14f
             maxLines = 1
             setTextColor(if (context.isNight) 0xCCFFFFFF.toInt() else 0xE6000000.toInt())
@@ -122,7 +124,7 @@ internal class QuickMenu {
             background = surface(context) { cornerRadius = context.dp(10f) }
         }
         val icon = ImageView(context).apply {
-            setImageResource(context.hostIcon(shortcut.icon))
+            setImageResource(context.hostIcon(entry.icon))
             setColorFilter(QuickButton.GREEN)
             val inside = context.dp(9f).toInt()
             setPadding(inside, inside, inside, inside)

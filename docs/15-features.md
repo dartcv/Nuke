@@ -98,7 +98,7 @@
 | 禁用下拉最近页 | 下拉会话列表时自动回弹，不再打开最近使用的小程序页面 | `home.no_recents_page` | — | beautify/hide-home-screen-swipe-down-page |
 | 置顶会话 | 自定义置顶会话的顺序，并可禁止折叠 | `home.pinned` | — | chat/super-conversation-pinning, chat/disable-pinned-chats-collapsing |
 | 加号菜单入口 | 在主页右上角的加号菜单里添加入口 | `home.plus_menu` | injtector/PlusMenuInject | home_screen_menu/* |
-| 快捷按钮 | 在会话列表上显示悬浮按钮，点按弹出常用功能的菜单，可拖动位置。只选一项时点按直接打开 | `home.quick_button` | beautify/AddMainScreenFab | beautify/add-main-screen-fab |
+| 快捷按钮 | 在会话列表上显示悬浮按钮，点按弹出常用功能的菜单，可拖动位置。只选一项时点按直接打开。有19个入口可选，也能用“名称=完整类名”加入微信的其它页面 | `home.quick_button` | beautify/AddMainScreenFab | beautify/add-main-screen-fab |
 | 侧滑面板 | 在会话列表上向右滑动，打开带有日期和常用功能的面板 | `home.side_panel` | — | beautify/home-side-panel |
 | 左滑会话菜单 | 在会话上左滑显示操作按钮，左滑不再切换到通讯录 | `home.swipe_menu` | chat/SwipeToDeleteConversation | chat/swipe-conversation-operations |
 | 底部导航栏 | 圆角样式，可隐藏文字和不需要的标签 | `home.tab_bar` | beautify/MaterialTabView | beautify/replace-navigation-bar |
