@@ -5,7 +5,10 @@ import me.dartcv.nuke.query.HostClass
 import me.dartcv.nuke.query.MethodQuery
 import me.dartcv.nuke.runtime.annotation.QueryGroup
 
-/** The picture of a person or a group, as almost all of WeChat draws it. */
+/**
+ * The picture of a person or a group. WeChat has two drawables for it: on Android 9 and later [DrawLoaded] shows friends and
+ * groups nearly everywhere, and [Draw] what is left, such as ids of other kinds and views that crop their picture.
+ */
 @QueryGroup("avatar")
 object AvatarQueries {
     /** Draws it. The object has the id and, as its only number, the radius of the corners as a part of the side. Anchored on the tag of its log. */
@@ -14,6 +17,19 @@ object AvatarQueries {
             name = "draw"
             paramTypes("android.graphics.Canvas")
             usingStrings("MicroMsg.AvatarRoundDrawable")
+        }
+    })
+
+    /**
+     * Draws the one that loads its picture by itself: it starts a loader that reads the radius after the call has returned.
+     * Anchored on the prefix of the files that it looks for.
+     */
+    object DrawLoaded : MethodQuery(version = 1, {
+        matcher {
+            name = "draw"
+            paramTypes("android.graphics.Canvas")
+            declaredClass { superClass("android.graphics.drawable.BitmapDrawable") }
+            usingStrings("small_")
         }
     })
 

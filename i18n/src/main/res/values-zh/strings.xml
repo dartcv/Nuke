@@ -1153,7 +1153,7 @@
     <string name="option_contacts_batch_delete_title">删除好友</string>
     <string name="option_contacts_batch_delete_desc">聊天记录会保留在这台手机上</string>
     <string name="option_contacts_round_avatars_corners_title">圆角程度（%）</string>
-    <string name="option_contacts_round_avatars_corners_desc">0为方形，50为圆形</string>
+    <string name="option_contacts_round_avatars_corners_desc">10与微信原来一样，50为圆形</string>
     <string name="option_contacts_local_avatars_picture_title">图片</string>
     <string name="option_contacts_local_avatars_picture_desc">先选图片，再在下面设置给好友；可以逐张设置</string>
     <string name="option_contacts_local_avatars_give_title">设置给谁</string>

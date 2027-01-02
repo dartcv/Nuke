@@ -2,6 +2,9 @@ package me.dartcv.nuke.feature.contacts
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.PixelFormat
+import android.graphics.drawable.Drawable
 import me.dartcv.nuke.feature.FakeScope
 import me.dartcv.nuke.query.defs.AvatarQueries
 import org.junit.Assert.assertEquals
@@ -29,15 +32,37 @@ class AvatarsTest {
     private val scope = FakeScope(mapOf(AvatarQueries.Draw to draw, AvatarQueries.Put to put)).apply { showsDialogs = true }
     private val canvas = Canvas()
 
-    @Test fun `round while it is drawn and as before afterwards`() {
+    /** Stands for both of WeChat's drawables, the old one and the one that loads its picture by itself. */
+    open class Shown : Drawable() {
+        override fun draw(canvas: Canvas) = Unit
+        override fun setAlpha(alpha: Int) = Unit
+        override fun setColorFilter(filter: ColorFilter?) = Unit
+        @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
+    }
+
+    class Loaded : Shown() {
+        override fun draw(canvas: Canvas) = Unit
+    }
+
+    @Test fun `both kinds of avatars are cut while they are drawn and nothing else is`() {
+        val steps = ArrayList<String>()
+        val page = object : Canvas() {
+            override fun save() = 3.also { steps += "save" }
+            override fun restoreToCount(count: Int) = Unit.also { steps += "restore $count" }
+        }
+        RoundAvatars.cut = { on, picture, corner -> steps += "cut ${on === page} ${picture.javaClass.simpleName} $corner" }
+        val old = Shown::class.java.getDeclaredMethod("draw", Canvas::class.java)
+        val loaded = Loaded::class.java.getDeclaredMethod("draw", Canvas::class.java)
+        val scope = FakeScope(mapOf(AvatarQueries.Draw to old, AvatarQueries.DrawLoaded to loaded))
         scope.install(RoundAvatars)
-        val picture = RoundPicture("a")
-        var drawn = 0f
-        scope.call(draw, canvas, receiver = picture) { drawn = picture.corner; null }
-        assertEquals(listOf(0.5f, 0.1f), listOf(drawn, picture.corner))
+
+        scope.call(old, page, receiver = Shown()) { steps += "draw"; null }
+        assertEquals(listOf("save", "cut true Shown 0.5", "draw", "restore 3"), steps)
+        steps.clear()
         scope.change(RoundAvatars.corners, 20)
-        scope.call(draw, canvas, receiver = picture) { drawn = picture.corner; null }
-        assertEquals(0.2f, drawn)
+        scope.call(loaded, page, receiver = Loaded()) { steps += "draw"; null }
+        assertEquals(listOf("save", "cut true Loaded 0.2", "draw", "restore 3"), steps)
+        assertTrue(scope.failures.isEmpty())
     }
 
     @Test fun `the chosen ones have another picture until it is taken back`() {

@@ -1154,7 +1154,7 @@
     <string name="option_contacts_batch_delete_title">Delete friends</string>
     <string name="option_contacts_batch_delete_desc">The chats stay on this phone</string>
     <string name="option_contacts_round_avatars_corners_title">Corners (%)</string>
-    <string name="option_contacts_round_avatars_corners_desc">0 is square, 50 is round</string>
+    <string name="option_contacts_round_avatars_corners_desc">10 is as in WeChat, 50 is round</string>
     <string name="option_contacts_local_avatars_picture_title">Picture</string>
     <string name="option_contacts_local_avatars_picture_desc">Choose one, then give it to somebody below; then the next</string>
     <string name="option_contacts_local_avatars_give_title">Use this picture for</string>
