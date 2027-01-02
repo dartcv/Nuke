@@ -5,6 +5,7 @@ import android.view.View
 import me.dartcv.nuke.capability.client.CapResult
 import me.dartcv.nuke.capability.model.Conversations
 import me.dartcv.nuke.capability.model.Element
+import me.dartcv.nuke.capability.model.Peer
 import me.dartcv.nuke.capability.spec.account.GetAccount
 import me.dartcv.nuke.capability.spec.group.ListGroupMembers
 import me.dartcv.nuke.capability.spec.message.SendMessage
@@ -28,8 +29,9 @@ import me.dartcv.nuke.runtime.annotation.Feature
 import me.dartcv.nuke.runtime.annotation.Requires
 
 /**
- * Holding the send button in a group lets the user choose members to mention without writing `@name` in the text. The
- * chosen ids go into the message source, which is what WeChat's server reads for the mention; the text itself stays as written.
+ * Holding the send button in a group lets the user choose many members to mention at once. The message goes out as WeChat makes it
+ * itself: the ids in its source, and a name for each of them in the text, without which nobody was told of the mention.
+ * All members go there by id too: WeChat offers `notify@all` only to the owner and the admins of a group.
  */
 @Feature(id = "chat.mention_members", category = Category.CHAT)
 @Requires(
@@ -43,6 +45,9 @@ import me.dartcv.nuke.runtime.annotation.Requires
 object MentionAll : FeatureEntry {
     /** WeChat's server keeps the first 200 ids of an at-user list. */
     private const val MAX_AT_USERS = 200
+
+    /** The space that WeChat writes after the name in a mention. */
+    private const val AFTER_NAME = '\u2005'
 
     @Volatile
     private var pending: Pair<String, String>? = null
@@ -69,43 +74,46 @@ object MentionAll : FeatureEntry {
                 val members = (group as? CapResult.Ok)?.value?.members.orEmpty().filter { it.id != accountNow() }
                 post {
                     if (members.isEmpty()) return@post ui.toast(R.string.feature_chat_mention_no_members)
-                    val labels = members.map { member ->
-                        val name = member.nickname?.takeIf(String::isNotBlank) ?: member.name?.takeIf(String::isNotBlank) ?: member.id
-                        "$name (${member.id})"
-                    }
-                    val all = labels.indices.map { it }
-                    ui.dialog {
-                        DialogContent(
-                            title = Strings.get(R.string.menu_mention_members),
-                            text = Strings.get(R.string.feature_chat_mention_choose),
-                            items = labels,
-                            limit = minOf(MAX_AT_USERS, labels.size),
-                            buttons = listOf(
-                                DialogButton(Strings.get(R.string.web_cancel)),
-                                DialogButton(Strings.get(R.string.web_confirm), isMain = true) { chosen ->
-                                    if (chosen.isEmpty()) return@DialogButton ui.toast(R.string.notice_pick_member)
-                                    val ids = chosen.take(MAX_AT_USERS).map { members[it].id }.filter { it != "weixin" && it != "filehelper" }
-                                    if (ids.isEmpty()) return@DialogButton ui.toast(R.string.notice_pick_member)
-                                    val list = if (chosen.size == all.size) "notify@all" else ids.joinToString(",")
-                                    pending = peer.id to list
-                                    caps.newCall(SendMessage, SendMessage.Request(peer, Element.Text(text))).enqueue { result ->
-                                        if (result is CapResult.Ok) {
-                                            post {
-                                                if (bar.isShown && written(bar) == text) Members.invoke(queries.method(ChatInputQueries.SetText), bar, "")
-                                            }
-                                        } else {
-                                            pending = null
-                                            ui.toast(R.string.notice_repeat_failed)
-                                        }
-                                    }
-                                },
-                            ),
-                        )
+                    choose(peer, text, members) {
+                        if (bar.isShown && written(bar) == text) Members.invoke(queries.method(ChatInputQueries.SetText), bar, "")
                     }
                 }
             }
         }
     }
+
+    /** Asks which of [members] to mention and sends [text] with their ids; [onSent] runs on the main thread. */
+    internal fun FeatureScope.choose(peer: Peer, text: String, members: List<ListGroupMembers.Member>, onSent: () -> Unit) {
+        ui.dialog {
+            DialogContent(
+                title = Strings.get(R.string.menu_mention_members),
+                text = Strings.get(R.string.feature_chat_mention_choose, MAX_AT_USERS),
+                items = members.map { "${nameOf(it)} (${it.id})" },
+                limit = minOf(MAX_AT_USERS, members.size),
+                buttons = listOf(
+                    DialogButton(Strings.get(R.string.web_cancel)),
+                    DialogButton(Strings.get(R.string.web_confirm), isMain = true) { chosen ->
+                        val told = chosen.take(MAX_AT_USERS).map { members[it] }.filter { it.id != "weixin" && it.id != "filehelper" }
+                        if (told.isEmpty()) return@DialogButton ui.toast(R.string.notice_pick_member)
+                        pending = peer.id to told.joinToString(",") { it.id }
+                        val mentions = told.joinToString("") { "@${nameOf(it)}$AFTER_NAME" }
+                        caps.newCall(SendMessage, SendMessage.Request(peer, Element.Text(mentions + text))).enqueue { result ->
+                            if (result is CapResult.Ok) {
+                                post { onSent() }
+                            } else {
+                                pending = null
+                                ui.toast(R.string.notice_repeat_failed)
+                            }
+                        }
+                    },
+                ),
+            )
+        }
+    }
+
+    /** What everybody in the group may see: never the user's own remark. */
+    private fun nameOf(member: ListGroupMembers.Member): String =
+        member.nickname?.takeIf(String::isNotBlank) ?: member.name?.takeIf(String::isNotBlank) ?: member.id
 
     private fun FeatureScope.written(bar: View): String =
         (Members.invoke(queries.method(ChatInputQueries.Editor), bar)?.let { Members.call(it, "getText") } ?: "").toString()

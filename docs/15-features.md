@@ -30,7 +30,7 @@
 | 旋转头像 | 聊天里的头像会一直转动 | `chat.rotate_avatars` | entertain/ChatAvatarRotator | — |
 | 滑动消息快捷操作 | 向左或向右滑动一条消息就能引用或复制 | `chat.swipe_actions` | chat/SwipeToQuoteMessage | chat/swipe-to-quote |
 
-| @所有人 | 在群里写好消息后长按发送按钮，选择要 @ 的成员，把他们的 ID 写进消息来源，气泡里不出现 @ 文字。开了回车键发送时长按加号 | `chat.mention_members` | — | chat_input_bar_menu/MentionMembers |
+| @所有人 | 在群里写好消息后长按发送按钮，一次选择多个要 @ 的成员：他们的 ID 写进消息来源，消息开头加上同样数量的 @昵称，和微信自己发出的一样；正文里没有 @昵称 时对方收不到提醒。全选也逐个写，最多 200 人：微信只让群主和管理员用 `notify@all`。开了回车键发送时长按加号 | `chat.mention_members` | — | chat_input_bar_menu/MentionMembers |
 | 探测群成员的真实姓名 | 借转账的姓名校验把常见中文姓氏逐个当作群成员真实名的首字尝试，不会真的转钱；每次猜测都会向服务器发请求 | `chat.real_name` | chat/RealNameFirstCharBruteForce | chat/BruteForceGroupMemberRealNamesFirstChar, chat/DisplayGroupMemberRealName, chat/DisplayGroupMemberRealNamesLastChar |
 | 伪造发给别人的聊天记录 | 用选择的联系人和文字拼出一条转发聊天记录并发到会话，对方看到的是转给他的记录 | `chat.fabricate_history` | — | chat/FabricateChatHistoryMessage |
 | 查看对方是否已读 | 写好消息后长按发送按钮（开了回车键发送时长按加号），消息带上一张远程小图，通过自备的服务器统计有多少不同访客加载过它；需要服务器提供 /register、/pixel 和 /count | `chat.read_receipts` | — | chat/ReadReceipts |

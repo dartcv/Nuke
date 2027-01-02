@@ -1602,12 +1602,12 @@
     <string name="feature_chat_real_name_error_challenge">探测下单没有返回姓名校验</string>
     <string name="feature_chat_real_name_error_failed">探测失败</string>
     <string name="feature_chat_mention_members_title">@所有人</string>
-    <string name="feature_chat_mention_members_desc">在群里写好消息后长按发送按钮，选择要 @ 的成员；他们的 ID 写进消息来源，气泡里不出现 @ 文字。如果开了回车键发送，改为长按加号</string>
+    <string name="feature_chat_mention_members_desc">在群里写好消息后长按发送按钮，一次选择多个要 @ 的成员；消息开头会加上他们的 @昵称。如果开了回车键发送，改为长按加号</string>
     <string name="menu_mention_members">@ 成员</string>
     <string name="feature_chat_mention_group_only">仅群聊可用</string>
     <string name="feature_chat_mention_empty">请先写好消息，再长按发送按钮</string>
     <string name="feature_chat_mention_no_members">群里没有可 @ 的成员</string>
-    <string name="feature_chat_mention_choose">选择要提醒的成员；全选则使用 notify@all。</string>
+    <string name="feature_chat_mention_choose">选择要提醒的成员，最多 %1$d 人。</string>
     <string name="feature_chat_redirect_download_title">重定向下载目录</string>
     <string name="feature_chat_redirect_download_desc">把作为附件收到的文件按原文件名放进指定目录，重名时前面加数字</string>
     <string name="option_chat_redirect_download_folder_title">目录</string>

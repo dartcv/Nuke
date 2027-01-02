@@ -1603,12 +1603,12 @@
     <string name="feature_chat_real_name_error_challenge">The probe order gave no name check</string>
     <string name="feature_chat_real_name_error_failed">The probe failed</string>
     <string name="feature_chat_mention_members_title">Mention all</string>
-    <string name="feature_chat_mention_members_desc">Write a message in a group and hold Send to choose members to mention; their ids go into the message source, so no @ text appears in the bubble. If your enter key sends, hold + instead</string>
+    <string name="feature_chat_mention_members_desc">Write a message in a group and hold Send to choose many members to mention at once; their @names are put before the message. If your enter key sends, hold + instead</string>
     <string name="menu_mention_members">Mention members</string>
     <string name="feature_chat_mention_group_only">Only in a group chat</string>
     <string name="feature_chat_mention_empty">Write the message first, then hold Send</string>
     <string name="feature_chat_mention_no_members">The group has no member to mention</string>
-    <string name="feature_chat_mention_choose">Choose the members to tell; choose all for notify@all.</string>
+    <string name="feature_chat_mention_choose">Choose the members to mention, up to %1$d.</string>
     <string name="feature_chat_redirect_download_title">Redirect download folder</string>
     <string name="feature_chat_redirect_download_desc">Puts files that arrive as attachments into the chosen folder with their original names. Existing files get a number in front</string>
     <string name="option_chat_redirect_download_folder_title">Folder</string>
