@@ -1609,6 +1609,15 @@
     <string name="feature_chat_mention_empty">Write the message first, then hold Send</string>
     <string name="feature_chat_mention_no_members">The group has no member to mention</string>
     <string name="feature_chat_mention_choose">Choose the members to mention, up to %1$d.</string>
+    <string name="feature_chat_mention_name_title">Change the name in mentions</string>
+    <string name="feature_chat_mention_name_desc">Write a message that mentions somebody, hold Send and give a name: it stands in the message for the @name. The same people are told, and the whole group sees the new name. If your enter key sends, hold + instead</string>
+    <string name="option_chat_mention_name_fixed_title">Name for every mention</string>
+    <string name="option_chat_mention_name_fixed_desc">Every mention that you send shows it at once, also those of “Mention all”. Empty: only when you hold Send</string>
+    <string name="menu_mention_name">Change the mentioned name</string>
+    <string name="feature_chat_mention_name_none">Mention somebody in the message first, then hold Send</string>
+    <string name="feature_chat_mention_name_ask">It stands for every @name in this message. The same people are told.</string>
+    <string name="feature_chat_mention_name_quote">A message that quotes another one cannot have another name</string>
+    <string name="feature_chat_mention_name_empty">Write the name to show</string>
     <string name="feature_chat_redirect_download_title">Redirect download folder</string>
     <string name="feature_chat_redirect_download_desc">Puts files that arrive as attachments into the chosen folder with their original names. Existing files get a number in front</string>
     <string name="option_chat_redirect_download_folder_title">Folder</string>

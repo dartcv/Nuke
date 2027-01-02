@@ -1608,6 +1608,15 @@
     <string name="feature_chat_mention_empty">請先寫好訊息，再長按傳送按鈕</string>
     <string name="feature_chat_mention_no_members">群裡沒有可 @ 的成員</string>
     <string name="feature_chat_mention_choose">選擇要提醒的成員，最多 %1$d 人。</string>
+    <string name="feature_chat_mention_name_title">改 @ 顯示的名字</string>
+    <string name="feature_chat_mention_name_desc">寫好帶 @ 的訊息後長按傳送按鈕，填一個名字，訊息裡的 @暱稱 就換成它再傳出去。提醒的人不變，群裡所有人看到的都是改過的名字。如果開了Enter鍵傳送，改為長按加號</string>
+    <string name="option_chat_mention_name_fixed_title">固定顯示的名字</string>
+    <string name="option_chat_mention_name_fixed_desc">填了以後，你傳的每個 @ 都自動換成它，「@所有人」傳出的也一樣；留空則只在長按時更改</string>
+    <string name="menu_mention_name">改 @ 的名字</string>
+    <string name="feature_chat_mention_name_none">請先在訊息裡 @ 一個人，再長按傳送按鈕</string>
+    <string name="feature_chat_mention_name_ask">代替這則訊息裡的每個 @暱稱，提醒的人不變。</string>
+    <string name="feature_chat_mention_name_quote">引用別人的訊息時不能改 @ 的名字</string>
+    <string name="feature_chat_mention_name_empty">請填寫要顯示的名字</string>
     <string name="feature_chat_redirect_download_title">重定向下載目錄</string>
     <string name="feature_chat_redirect_download_desc">把作為附件收到的檔案按原檔名放進指定目錄，重名時前面加數字</string>
     <string name="option_chat_redirect_download_folder_title">目錄</string>

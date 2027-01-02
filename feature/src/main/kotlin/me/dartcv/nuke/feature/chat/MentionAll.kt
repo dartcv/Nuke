@@ -46,9 +46,6 @@ object MentionAll : FeatureEntry {
     /** WeChat's server keeps the first 200 ids of an at-user list. */
     private const val MAX_AT_USERS = 200
 
-    /** The space that WeChat writes after the name in a mention. */
-    private const val AFTER_NAME = '\u2005'
-
     @Volatile
     private var pending: Pair<String, String>? = null
 
@@ -96,7 +93,7 @@ object MentionAll : FeatureEntry {
                         val told = chosen.take(MAX_AT_USERS).map { members[it] }.filter { it.id != "weixin" && it.id != "filehelper" }
                         if (told.isEmpty()) return@DialogButton ui.toast(R.string.notice_pick_member)
                         pending = peer.id to told.joinToString(",") { it.id }
-                        val mentions = told.joinToString("") { "@${nameOf(it)}$AFTER_NAME" }
+                        val mentions = told.joinToString("") { mentionOf(nameOf(it)) }
                         caps.newCall(SendMessage, SendMessage.Request(peer, Element.Text(mentions + text))).enqueue { result ->
                             if (result is CapResult.Ok) {
                                 post { onSent() }

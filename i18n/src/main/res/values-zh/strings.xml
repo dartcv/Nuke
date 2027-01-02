@@ -1608,6 +1608,15 @@
     <string name="feature_chat_mention_empty">请先写好消息，再长按发送按钮</string>
     <string name="feature_chat_mention_no_members">群里没有可 @ 的成员</string>
     <string name="feature_chat_mention_choose">选择要提醒的成员，最多 %1$d 人。</string>
+    <string name="feature_chat_mention_name_title">改 @ 显示的名字</string>
+    <string name="feature_chat_mention_name_desc">写好带 @ 的消息后长按发送按钮，填一个名字，消息里的 @昵称 就换成它再发出去。提醒的人不变，群里所有人看到的都是改过的名字。如果开了回车键发送，改为长按加号</string>
+    <string name="option_chat_mention_name_fixed_title">固定显示的名字</string>
+    <string name="option_chat_mention_name_fixed_desc">填了以后，你发的每个 @ 都自动换成它，“@所有人”发出的也一样；留空则只在长按时更改</string>
+    <string name="menu_mention_name">改 @ 的名字</string>
+    <string name="feature_chat_mention_name_none">请先在消息里 @ 一个人，再长按发送按钮</string>
+    <string name="feature_chat_mention_name_ask">代替这条消息里的每个 @昵称，提醒的人不变。</string>
+    <string name="feature_chat_mention_name_quote">引用别人的消息时不能改 @ 的名字</string>
+    <string name="feature_chat_mention_name_empty">请填写要显示的名字</string>
     <string name="feature_chat_redirect_download_title">重定向下载目录</string>
     <string name="feature_chat_redirect_download_desc">把作为附件收到的文件按原文件名放进指定目录，重名时前面加数字</string>
     <string name="option_chat_redirect_download_folder_title">目录</string>
