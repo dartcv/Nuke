@@ -934,7 +934,7 @@
     <string name="option_payment_open_red_packets_tell_taken_title">Tell me the amount</string>
     <string name="option_payment_open_red_packets_tell_taken_desc">As a short message on the screen</string>
     <string name="option_payment_open_red_packets_thanks_title">Say thanks</string>
-    <string name="option_payment_open_red_packets_thanks_desc">One of these texts is sent to the chat, at most once a minute. {amount} stands for what you got. Nothing is sent when the list is empty</string>
+    <string name="option_payment_open_red_packets_thanks_desc">One of these texts is sent to the chat, at most once a minute. {amount} stands for what you got, {nickname} for the sender\'s nickname and {wxid} for the sender\'s wxid. Nothing is sent when the list is empty</string>
     <string name="option_payment_open_red_packets_open_older_title">Open older ones</string>
     <string name="option_payment_open_red_packets_open_older_desc">Looks for red packets of the last 24 hours that you may not have opened, and asks first</string>
     <string name="option_payment_accept_transfers_only_title">Only in these chats</string>
@@ -948,7 +948,7 @@
     <string name="option_payment_accept_transfers_tell_taken_title">Tell me the amount</string>
     <string name="option_payment_accept_transfers_tell_taken_desc">As a short message on the screen</string>
     <string name="option_payment_accept_transfers_thanks_title">Say thanks</string>
-    <string name="option_payment_accept_transfers_thanks_desc">One of these texts is sent to the chat, at most once a minute. {amount} stands for what you got. Nothing is sent when the list is empty</string>
+    <string name="option_payment_accept_transfers_thanks_desc">One of these texts is sent to the chat, at most once a minute. {amount} stands for what you got, {nickname} for the sender\'s nickname and {wxid} for the sender\'s wxid. Nothing is sent when the list is empty</string>
     <string name="option_payment_fingerprint_set_password_title">Store the payment password</string>
     <string name="option_payment_fingerprint_set_password_desc">Replaces the one stored before</string>
     <string name="option_payment_fingerprint_forget_password_title">Remove the payment password</string>

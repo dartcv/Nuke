@@ -11,6 +11,7 @@ import me.dartcv.nuke.feature.common.MessageBook
 import me.dartcv.nuke.feature.common.accountNow
 import me.dartcv.nuke.feature.common.isTooEarly
 import me.dartcv.nuke.feature.common.isUncertain
+import me.dartcv.nuke.feature.common.nicknameOf
 import me.dartcv.nuke.host.storage.RecordBook
 import me.dartcv.nuke.host.storage.RecordBook.Outcome
 import me.dartcv.nuke.i18n.R
@@ -19,9 +20,10 @@ import java.io.File
 import java.util.Collections
 import kotlin.random.Random
 
-/** A message that brought the user money to take; [title] names it in the records. */
+/** A message that brought the user money to take; [title] names it in the records, and [sender] is the wxid of who sent it. */
 internal interface Incoming {
     val peer: Peer
+    val sender: String
     val msgId: Long
     val sentAt: Long
     val title: String
@@ -45,7 +47,7 @@ internal interface TakerRules<T> {
 
 /**
  * Takes money by the rules of docs/07 section 4: one after the other, each once whatever happens, with everything checked again right
- * before. Needs [GetAccount]; thanks need [SendMessage].
+ * before. Needs [GetAccount]; thanks need [SendMessage], and a nickname in them what [nicknameOf] does.
  */
 internal class Taker<T : Incoming>(private val scope: FeatureScope, private val rules: TakerRules<T>, private val now: () -> Long) {
     private val book = MessageBook(File(scope.folder, "taken"), now)
@@ -87,12 +89,13 @@ internal class Taker<T : Incoming>(private val scope: FeatureScope, private val 
         val amount = yuan(fen)
         records.add(item.title, Outcome.DONE, Strings.get(R.string.payment_taken, amount))
         if (rules.tellTaken) scope.ui.toast(R.string.payment_taken_toast, item.title, amount)
-        if (rules.deservesThanks(item)) sendThanks(item.peer, amount, account)
+        if (rules.deservesThanks(item)) sendThanks(item, amount, account)
     }
 
     /** Once a minute in each chat: somebody may send a lot in a row. */
-    private fun sendThanks(peer: Peer, amount: String, account: String) {
-        val text = rules.thanks.filter(String::isNotBlank).randomOrNull()?.replace(AMOUNT, amount) ?: return
+    private fun sendThanks(item: T, amount: String, account: String) {
+        val peer = item.peer
+        val chosen = rules.thanks.filter(String::isNotBlank).randomOrNull() ?: return
         if (!scope.isAvailable(SendMessage)) return
         synchronized(thanked) {
             if (now() - (thanked[peer.id] ?: 0) < 60_000) return
@@ -101,6 +104,13 @@ internal class Taker<T : Incoming>(private val scope: FeatureScope, private val 
         scope.post(Random.nextLong(2_000, 5_000)) {
             scope.background {
                 if (scope.accountNow() != account) return@background
+                val text = FIELD.replace(chosen) { field ->
+                    when (field.value) {
+                        "{amount}" -> amount
+                        "{wxid}" -> item.sender
+                        else -> scope.nicknameOf(item.sender, peer).orEmpty()
+                    }
+                }
                 val title = Strings.get(R.string.payment_thanks)
                 when (val result = scope.caps.newCall(SendMessage, SendMessage.Request(peer, Element.Text(text))).execute()) {
                     is CapResult.Ok -> records.add(title, Outcome.DONE, text)
@@ -129,7 +139,7 @@ internal class Taker<T : Incoming>(private val scope: FeatureScope, private val 
         private const val TRIES = 3
         private const val RETRY_MS = 10_000L
 
-        /** Stands for the amount in the thanks. */
-        private const val AMOUNT = "{amount}"
+        /** What is filled in where it stands in the thanks. All at once: a nickname may look like one of them. */
+        private val FIELD = Regex("\\{(amount|nickname|wxid)\\}")
     }
 }

@@ -2,6 +2,8 @@ package me.dartcv.nuke.feature.payment
 
 import me.dartcv.nuke.capability.client.CapResult
 import me.dartcv.nuke.capability.spec.account.GetAccount
+import me.dartcv.nuke.capability.spec.contact.ListFriends
+import me.dartcv.nuke.capability.spec.group.ListGroupMembers
 import me.dartcv.nuke.capability.spec.message.SendMessage
 import me.dartcv.nuke.capability.spec.payment.OpenRedPacket
 import me.dartcv.nuke.capability.spec.payment.OpenRedPacket.State
@@ -43,7 +45,7 @@ import java.time.LocalTime
     ],
     capabilities = [GetAccount::class, OpenRedPacket::class],
 )
-@Optional(capabilities = [SendMessage::class])
+@Optional(capabilities = [SendMessage::class, ListFriends::class, ListGroupMembers::class])
 object OpenRedPackets : FeatureEntry {
     /** EXCLUSIVE are those in a group that only one member may open. */
     enum class Kind { GROUP, PRIVATE, EXCLUSIVE, OWN }

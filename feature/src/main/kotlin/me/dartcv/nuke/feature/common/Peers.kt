@@ -46,6 +46,17 @@ internal fun FeatureScope.namesIn(peer: Peer): Map<String, String> = buildMap {
     (friendsNow() as? CapResult.Ok)?.value?.forEach { friend -> putIfAbsent(friend.peer.id, friend.name) }
 }
 
+/**
+ * The nickname that [id], who wrote in the chat with [peer], goes by, or in a group at least the name there; null when this phone knows
+ * none. Never the user's own name for a friend, which is not meant for the friend. Not on the main thread; needs [ListFriends] and
+ * [ListGroupMembers].
+ */
+internal fun FeatureScope.nicknameOf(id: String, peer: Peer): String? {
+    if (peer.type != PeerType.GROUP) return (friendsNow() as? CapResult.Ok)?.value?.firstOrNull { it.peer.id == id }?.nickname?.ifBlank { null }
+    val members = caps.newCall(ListGroupMembers, ListGroupMembers.Request(peer.id)).execute() as? CapResult.Ok
+    return members?.value?.members?.firstOrNull { it.id == id }?.let { it.name ?: it.nickname }
+}
+
 private fun <Q : Any, R : Any, T> FeatureScope.allPages(capability: Capability<Q, R>, page: (Int) -> Q, itemsOf: (R) -> List<T>): CapResult<List<T>> {
     val found = ArrayList<T>()
     while (true) {

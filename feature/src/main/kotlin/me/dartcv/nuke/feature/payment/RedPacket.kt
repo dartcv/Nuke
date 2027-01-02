@@ -10,7 +10,8 @@ import me.dartcv.nuke.host.service.StoredMessage
 
 /** A red packet as its message tells of it; [title] is the wish on it. */
 internal class RedPacket(
-    override val peer: Peer, override val msgId: Long, override val sentAt: Long, override val title: String, val kind: OpenRedPackets.Kind,
+    override val peer: Peer, override val sender: String, override val msgId: Long, override val sentAt: Long, override val title: String,
+    val kind: OpenRedPackets.Kind,
 ) : Incoming {
     companion object {
         /** Null for other messages, and for the user's own packets to a friend, whose money is the friend's. */
@@ -26,7 +27,8 @@ internal class RedPacket(
                 peer.type == PeerType.GROUP -> OpenRedPackets.Kind.GROUP
                 else -> OpenRedPackets.Kind.PRIVATE
             }
-            return RedPacket(peer, message.serverId, message.createTime, info.textAt("receivertitle").ifEmpty { info.textAt("sendertitle") }, kind)
+            val title = info.textAt("receivertitle").ifEmpty { info.textAt("sendertitle") }
+            return RedPacket(peer, message.sender ?: message.talker, message.serverId, message.createTime, title, kind)
         }
     }
 }

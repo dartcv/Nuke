@@ -933,7 +933,7 @@
     <string name="option_payment_open_red_packets_tell_taken_title">领到后提示金额</string>
     <string name="option_payment_open_red_packets_tell_taken_desc">在屏幕上短暂显示</string>
     <string name="option_payment_open_red_packets_thanks_title">领到后自动回复</string>
-    <string name="option_payment_open_red_packets_thanks_desc">从中随机发一条到聊天里，同一个聊天一分钟最多一条。{amount}代表领到的金额。列表为空就不发</string>
+    <string name="option_payment_open_red_packets_thanks_desc">从中随机发一条到聊天里，同一个聊天一分钟最多一条。{amount}代表领到的金额，{nickname}代表来源昵称，{wxid}代表来源wxid。列表为空就不发</string>
     <string name="option_payment_open_red_packets_open_older_title">补领历史红包</string>
     <string name="option_payment_open_red_packets_open_older_desc">查找最近24小时里可能还没领的红包，领之前会先问你</string>
     <string name="option_payment_accept_transfers_only_title">只在这些聊天里收款</string>
@@ -947,7 +947,7 @@
     <string name="option_payment_accept_transfers_tell_taken_title">收款后提示金额</string>
     <string name="option_payment_accept_transfers_tell_taken_desc">在屏幕上短暂显示</string>
     <string name="option_payment_accept_transfers_thanks_title">收款后自动回复</string>
-    <string name="option_payment_accept_transfers_thanks_desc">从中随机发一条到聊天里，同一个聊天一分钟最多一条。{amount}代表收到的金额。列表为空就不发</string>
+    <string name="option_payment_accept_transfers_thanks_desc">从中随机发一条到聊天里，同一个聊天一分钟最多一条。{amount}代表收到的金额，{nickname}代表来源昵称，{wxid}代表来源wxid。列表为空就不发</string>
     <string name="option_payment_fingerprint_set_password_title">保存支付密码</string>
     <string name="option_payment_fingerprint_set_password_desc">会替换之前保存的</string>
     <string name="option_payment_fingerprint_forget_password_title">删除支付密码</string>

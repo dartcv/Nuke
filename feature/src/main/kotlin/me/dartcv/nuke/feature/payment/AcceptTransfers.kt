@@ -4,6 +4,8 @@ import me.dartcv.nuke.capability.client.CapResult
 import me.dartcv.nuke.capability.model.Conversations
 import me.dartcv.nuke.capability.model.Peer
 import me.dartcv.nuke.capability.spec.account.GetAccount
+import me.dartcv.nuke.capability.spec.contact.ListFriends
+import me.dartcv.nuke.capability.spec.group.ListGroupMembers
 import me.dartcv.nuke.capability.spec.message.SendMessage
 import me.dartcv.nuke.capability.spec.payment.AcceptTransfer
 import me.dartcv.nuke.capability.spec.payment.AcceptTransfer.State
@@ -31,7 +33,7 @@ import me.dartcv.nuke.runtime.hook.Outcome
 /** Accepts the transfers that arrive in chats. Whether the user is the one who gets the money, the capability makes sure of. */
 @Feature(id = "payment.accept_transfers", category = Category.PAYMENT, hotToggle = true)
 @Requires(queries = [MessageQueries.Insert::class], capabilities = [GetAccount::class, AcceptTransfer::class])
-@Optional(capabilities = [SendMessage::class])
+@Optional(capabilities = [SendMessage::class, ListFriends::class, ListGroupMembers::class])
 object AcceptTransfers : FeatureEntry {
     /** All conversations when it is empty. */
     val only = peerListOption()
@@ -46,7 +48,7 @@ object AcceptTransfers : FeatureEntry {
     /** Replaced in tests. */
     internal var now: () -> Long = System::currentTimeMillis
 
-    private class Transfer(override val peer: Peer, override val msgId: Long, override val sentAt: Long) : Incoming {
+    private class Transfer(override val peer: Peer, override val sender: String, override val msgId: Long, override val sentAt: Long) : Incoming {
         override val title: String get() = Strings.get(R.string.payment_accept_transfers_record)
     }
 
@@ -63,7 +65,7 @@ object AcceptTransfers : FeatureEntry {
         if (message.type != StoredMessage.TRANSFER || message.isOwn || message.serverId == 0L) return null
         val kind = message.xml?.at("appmsg", "wcpayinfo")?.textAt("paysubtype")
         if (kind != "1" && kind != "7") return null
-        return Conversations.peerOf(message.talker)?.let { Transfer(it, message.serverId, message.createTime) }
+        return Conversations.peerOf(message.talker)?.let { Transfer(it, message.sender ?: message.talker, message.serverId, message.createTime) }
     }
 
     private class Rules(private val scope: FeatureScope) : TakerRules<Transfer> {
