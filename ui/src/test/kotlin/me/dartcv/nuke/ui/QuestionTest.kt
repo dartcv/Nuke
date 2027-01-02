@@ -4,6 +4,7 @@ import me.dartcv.nuke.feature.api.DetailRow
 import me.dartcv.nuke.feature.api.DetailSection
 import me.dartcv.nuke.feature.api.DialogButton
 import me.dartcv.nuke.feature.api.DialogContent
+import me.dartcv.nuke.feature.api.PanelContent
 import me.dartcv.nuke.feature.api.PeerChoice
 import me.dartcv.nuke.feature.api.TextInput
 import org.json.JSONObject
@@ -45,6 +46,20 @@ class QuestionTest {
         asking(null, PeerChoice()).answer(1, emptyList(), "", listOf("gh_a"))
         assertEquals(6, failures.size)
         assertTrue(events.isEmpty())
+    }
+
+    @Test fun aPanelOpensAnItemOrAConversation() {
+        fun panel() = Question(
+            DialogContent("Panel", items = listOf("a", "b"), panel = PanelContent(listOf("scan", "pay")) { events += "chat $it" }, buttons = emptyList(), onItem = { events += "item $it" }),
+            { action -> runCatching(action).onFailure { failures += it } }, {},
+        )
+        panel().answer(null, listOf(1))
+        panel().answer(null, emptyList(), "", listOf("7@chatroom"))
+        assertEquals(listOf("item 1", "chat 7@chatroom"), events)
+        panel().answer(null, emptyList(), "", listOf("gh_a"))
+        assertEquals(1, failures.size)
+        assertEquals("""{"icons":["scan","pay"]}""", panel().toJson().getJSONObject("panel").toString())
+        assertTrue(question().toJson().isNull("panel"))
     }
 
     @Test fun aPinIsExactlySoManyDigits() {
@@ -101,7 +116,7 @@ class QuestionTest {
 
     @Test fun thePageGetsTheNewestTextAndProgress() {
         val json = question(limit = 2).apply { text = "Later"; progress = 0.5f }.toJson()
-        val expected = """{"title":"Title","text":"Later","items":["a","b","c"],"limit":2,"sections":[{"title":"S","rows":[["L","V"]]}],"note":"Note","input":null,"peers":null,"buttons":[{"text":"Cancel","main":false},{"text":"Take","main":true}],"progress":0.5}"""
+        val expected = """{"title":"Title","text":"Later","items":["a","b","c"],"limit":2,"sections":[{"title":"S","rows":[["L","V"]]}],"note":"Note","input":null,"peers":null,"buttons":[{"text":"Cancel","main":false},{"text":"Take","main":true}],"progress":0.5,"panel":null}"""
         assertEquals(JSONObject(expected).toString(), json.toString())
     }
 }

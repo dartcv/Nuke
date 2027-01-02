@@ -47,4 +47,5 @@ class Question(private val content: DialogContent, private val run: (() -> Unit)
         .put("peers", content.peers?.let { JSONObject().put("groups", it.groups).put("official", it.official).put("limit", it.limit).put("chosen", JSONArray(it.chosen)) } ?: JSONObject.NULL)
         .put("buttons", JSONArray(content.buttons.map { JSONObject().put("text", it.text).put("main", it.isMain) }))
         .put("progress", progress ?: JSONObject.NULL)
+        .put("panel", content.panel?.let { JSONObject().put("icons", JSONArray(it.icons)) } ?: JSONObject.NULL)
 }

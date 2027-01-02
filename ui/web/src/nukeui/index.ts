@@ -7,7 +7,7 @@ export { ColorDialog, Swatch } from "./ColorDialog";
 export * from "./controls";
 export { type Action, Dialog } from "./Dialog";
 export { Icon, type IconName } from "./Icon";
-export { LayerContext, useLayer } from "./layers";
+export { LayerContext, useLayer, useLeave } from "./layers";
 export { Page } from "./Page";
 export { type Open, Pages } from "./Pages";
 export { installPress } from "./press";

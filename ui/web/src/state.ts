@@ -1,5 +1,5 @@
 import { type Bridge, BridgeFailure, endpoint } from "./bridge/client";
-import type { Account, AppStatus, Capability, CgiAnswer, CgiRequest, DeviceReport, DialogAnswer, DialogContent, Diagnostics, Endpoints, Feature, FeatureOption, HistoryEntry, InitResult, Insets, Json, Language, McpSettings, McpState, ModuleInfo, Notification, PeerEntry, Queries, Settings, Template, Theme, TokenSpec } from "./bridge/protocol";
+import type { Account, AppStatus, Capability, CgiAnswer, CgiRequest, Conversation, DeviceReport, DialogAnswer, DialogContent, Diagnostics, Endpoints, Feature, FeatureOption, HistoryEntry, InitResult, Insets, Json, Language, McpSettings, McpState, ModuleInfo, Notification, PeerEntry, Queries, Settings, Template, Theme, TokenSpec } from "./bridge/protocol";
 import type { StringKey } from "./i18n/keys.gen";
 
 export type FileOption = Extract<FeatureOption, { kind: "file" }>;
@@ -137,7 +137,7 @@ export class Store {
   }
 
   /** It is only shown, so a failure is not worth a message. */
-  private async loadAccount() {
+  async loadAccount(): Promise<void> {
     try {
       this.set({ account: await endpoint(this.bridge, "module.account.get", {}) });
     } catch {
@@ -349,6 +349,10 @@ export class Store {
   /** Friends, groups and official accounts; throws when WeChat does not give them. */
   async loadPeers(): Promise<PeerEntry[]> {
     return (await endpoint(this.bridge, "module.peers.list", {})).peers;
+  }
+
+  async loadConversations(): Promise<Conversation[]> {
+    return (await endpoint(this.bridge, "conversation.list", { limit: 500 })).conversations;
   }
 
   /** The pictures of some of them, by id, as far as there are any. */

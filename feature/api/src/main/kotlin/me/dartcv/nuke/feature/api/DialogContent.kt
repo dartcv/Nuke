@@ -25,14 +25,24 @@ class DialogContent(
     val onCancel: () -> Unit = {},
     /** A bar from 0 to 1 under the text while work is under way; null hides it. */
     val progress: Float? = null,
+    /** Shows the items as a panel at the left edge, and not as a dialog. */
+    val panel: PanelContent? = null,
 ) {
-    /** What the page tells: the place of a button, or null for a tap on the one item in [chosen]; and the text and the conversations. */
+    init {
+        require(panel == null || panel.icons.size == items.size) { "Each item of a panel has a picture" }
+    }
+
+    /** What the page tells: the place of a button, or null for a tap on the one item in [chosen] or, in a panel, on the one in [picked]; and the text and the conversations. */
     fun answer(button: Int?, chosen: List<Int>, typed: String = "", picked: List<String> = emptyList()) {
         require(chosen.size <= maxOf(1, limit) && chosen.all { it in items.indices }) { "The dialog has no such items" }
         require(typed.length <= (input?.maxLength ?: 0)) { "The text is too long" }
         // A button beside the main one may be tapped with half of it there.
         val isWhole = typed.length == input?.maxLength || button?.let { buttons[it].isMain } != true
         require(input?.isPin != true || isWhole && typed.all { it in '0'..'9' }) { "The text is no PIN" }
+        if (panel != null && button == null && picked.isNotEmpty()) {
+            require(picked.size == 1 && Conversations.peerOf(picked[0]) != null) { "A panel opens one conversation" }
+            return panel.onChat(picked[0])
+        }
         require(picked.size <= (peers?.limit ?: 0) && picked.all { peers?.takes(it) == true }) { "The dialog has no such conversations" }
         if (button == null) return onItem(chosen.single())
         val onTap = buttons[button].onTap ?: return onCancel()
@@ -63,6 +73,12 @@ class PeerChoice(val groups: Boolean = true, val limit: Int = 1, val chosen: Lis
 
     internal fun takes(id: String) = (groups || !Conversations.isGroup(id)) && (official || !Conversations.isOfficial(id))
 }
+
+/**
+ * The time of day, the items with [icons], which are names that the page has pictures for, and the conversations with unread
+ * messages. The page finds those itself; [onChat] gets the id of the one that the user taps.
+ */
+class PanelContent(val icons: List<String>, val onChat: (id: String) -> Unit)
 
 /** What was [typed], and the ids of the conversations that were chosen, in the order of choosing. */
 class DialogAnswer(val typed: String, val peers: List<String>)

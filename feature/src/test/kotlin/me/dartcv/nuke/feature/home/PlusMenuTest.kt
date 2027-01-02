@@ -57,18 +57,20 @@ class PlusMenuTest {
         }
     }
 
-    private fun method(owner: Class<*>, name: String) = owner.declaredMethods.single { it.name == name }
-    private val show = method(Base::class.java, "show")
-    private val tap = method(PlusMenu::class.java, "onItemClick")
-    private val scope = FakeScope(
-        mapOf<Query, Any>(
+    internal companion object {
+        private fun method(owner: Class<*>, name: String) = owner.declaredMethods.single { it.name == name }
+        val show = method(Base::class.java, "show")
+        val tap = method(PlusMenu::class.java, "onItemClick")
+        val queries = mapOf<Query, Any>(
             PlusMenuQueries.Show to show,
             PlusMenuQueries.Hide to method(Base::class.java, "hide"),
             PlusMenuQueries.Tap to tap,
             PlusMenuQueries.OwnEntry to method(PlusMenu::class.java, "own"),
             PlusMenuQueries.NewItem to Item::class.java.constructors.single(),
-        ),
-    )
+        )
+    }
+
+    private val scope = FakeScope(queries)
     private val kept = Items("scan", "pay")
     private val menu = PlusMenu(kept)
     private val taps = ArrayList<String>()

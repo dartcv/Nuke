@@ -44,6 +44,8 @@ export interface DialogContent {
   buttons: { text: string; main: boolean }[];
   /** A bar from 0 to 1 while work is under way; null hides it. */
   progress?: number | null;
+  /** The items are a panel at the left edge, each with one of the pictures that Panel.tsx knows; `peers` of the answer opens a chat. */
+  panel?: { icons: string[] } | null;
 }
 
 /** The place of a button, or null for a tap on the one item in `chosen`. The rest is there when the dialog asks for it, else empty. */
@@ -163,6 +165,8 @@ export interface Settings {
 }
 
 /** Who is logged in, or nulls. The avatar is a data URL. */
+export interface Conversation { peer: { type: string; id: string }; name: string; unread: number; isMuted: boolean }
+
 export interface Account { uid: string | null; nick: string | null; avatar: string | null }
 
 /**
@@ -233,6 +237,8 @@ export interface Endpoints {
   "module.peers.list": [Empty, { peers: PeerEntry[] }];
   /** Data URLs by id, at most 16 at once; those without a picture are missing. Only for what `module.peers.list` gave. */
   "module.peers.pictures": [{ ids: string[] }, { pictures: Record<string, string> }];
+  /** In the order of WeChat's main screen. */
+  "conversation.list": [{ limit: number }, { conversations: Conversation[]; total: number }];
   "module.device.check": [Empty, DeviceReport];
   /** Sets of features for new users. Applying one only switches on. */
   "module.templates.get": [Empty, { templates: Template[] }];

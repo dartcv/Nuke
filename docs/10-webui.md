@@ -165,6 +165,7 @@ Kotlin 推送的通知：`ui.back`、`ui.picturePicked`、`ui.filePicked`、`ui.
 
 - 功能只描述内容：`ui.dialog { DialogContent(标题, 文字, 选项, 分组的详情, 输入框, 会话, 按钮, 进度条) }`（`:feature:api`），返回的 `OpenDialog` 可以改文字、改进度或关闭。
 - `input = TextInput(提示, 初始文字, 最大长度, 行数)` 加一个文本框（`isPin` 表示固定位数的数字密码：默认显示为圆点，可以点按钮查看，输满之前主按钮不能点，对话框不能截屏，也不交给系统的自动填充），`peers = PeerChoice(是否含群聊, 数量上限, 已选, 是否含公众号)` 加分栏、可搜索的会话列表（与会话选项用的是同一个）。按钮的 `onTap` 里用 `typed` 和 `peers` 取得结果，会话是 ID；要的内容还没填好时主按钮不能点。有这两样时，点对话框外面不会关闭它。没有前台 Activity 时返回 `null`。`:feature` 不依赖 `:ui`，由 `:app` 的 `HostSurroundings` 接到 `UiEnvironment.show`。
+- `panel = PanelContent(图标名, 点会话时的回调)` 把同样的内容显示成从左边滑出的面板（`Panel.tsx`，「侧滑面板」使用）：顶部是随时刻变化的天空，太阳或月亮在对应的位置，月亮按当天的月相绘制；中间是各选项，图标名是 `Shortcut` 的小写名称，与 `Panel.tsx` 的 `ICONS` 对应，`Panel.test.ts` 检查没有遗漏；下面是未读且没有免打扰的会话，由页面自己通过 `conversation.list` 读取。点会话时 `button` 为 `null`，`peers` 是那一个会话的 ID。点面板外、返回键或向左滑动都会关闭。
 - 容器仍是当前 Activity 上的全屏 `Dialog` 加 WebView（`PageDialog`），窗口透明，由窗口压暗后面的微信。加载的是同一个 `index.html`，`<html>` 上多一个 `data-dialog`，页面背景因此透明。`ui.init` 返回 `mode = dialog` 和内容，页面除此之外只读取设置里的外观。
 - 用户的回答经 `ui.answer` 送回，返回键、点对话框外面和“取消”都算没有选择。一个对话框只有一个结果（`Question`）：回答、被用户关闭，或因为功能关闭、Activity 结束、页面出错而作废；作废时不通知功能。
 - 页面没起来之前看不到对话框，但它已经挡住了触摸，所以 8 秒内没有 `ui.init` 就关闭并写一条失败记录。没有退回系统对话框的做法。

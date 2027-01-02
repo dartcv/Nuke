@@ -130,6 +130,10 @@ const endpoints: { [E in keyof Endpoints]: (input: Endpoints[E][0]) => Endpoints
     if (query.has("empty")) throw new BridgeFailure("NOT_READY", "Nobody is logged in to WeChat");
     return { peers };
   },
+  "conversation.list": () => ({
+    conversations: query.has("empty") ? [] : peers.slice(0, 9).map(({ id, name }, i) => ({ peer: { type: "FRIEND", id }, name, unread: [3, 1, 128, 12, 0, 1, 2, 4, 1][i]!, isMuted: false })),
+    total: peers.length,
+  }),
   // Bob and every third of the many have none.
   "module.peers.pictures": ({ ids }) => ({ pictures: Object.fromEntries(ids.filter((id) => !/[2580]$/.test(id)).map((id) => [id, pictureOf(id)])) }),
   "module.device.check": () => {
@@ -232,6 +236,8 @@ const dialogs: Record<string, DialogContent> = {
     { title: "Sender", rows: [["Name", "Alice"], ["ID", "wxid_example1"]] }, { title: "Links", rows: [["Page", `https://example.com/${"abcdef0123456789/".repeat(20)}`], ["Picture", "https://example.com/picture.jpg"]] },
   ] },
 };
+const panel = ["scan", "pay", "moments", "channels", "mini_programs", "favorites", "search", "settings"];
+dialogs.panel = { ...plain, title: "Side panel", items: ["Scan", "Money", "Moments", "Channels", "Mini programs", "Favorites", "Search", "Nuke settings"], buttons: [], panel: { icons: panel } };
 const dialog = dialogs[query.get("dialog") ?? ""];
 if (dialog) {
   document.documentElement.toggleAttribute("data-dialog", true);
