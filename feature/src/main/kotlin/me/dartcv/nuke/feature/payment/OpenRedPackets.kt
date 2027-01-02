@@ -102,12 +102,12 @@ object OpenRedPackets : FeatureEntry {
 
         private fun isQuiet(): Boolean = scope.config[quietHours] && isWithin(time().toSecondOfDay() / 60, scope.config[quietFrom], scope.config[quietTo])
 
-        override fun take(item: RedPacket): CapResult<Long?> =
+        override fun take(item: RedPacket): CapResult<Gain?> =
             when (val result = scope.caps.newCall(OpenRedPacket, OpenRedPacket.Request(item.peer, item.msgId.toString())).execute()) {
                 is CapResult.Err -> result
                 is CapResult.Ok -> {
                     if (result.value.state == State.EMPTY) records.add(item.title, Outcome.FAILED, Strings.get(R.string.payment_open_red_packets_empty))
-                    CapResult.Ok(result.value.amount.takeIf { result.value.state == State.TAKEN })
+                    CapResult.Ok(result.value.amount.takeIf { result.value.state == State.TAKEN }?.let { moneyOf(item, it) })
                 }
             }
 

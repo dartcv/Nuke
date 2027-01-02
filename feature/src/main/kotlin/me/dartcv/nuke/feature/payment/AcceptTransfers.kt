@@ -76,10 +76,10 @@ object AcceptTransfers : FeatureEntry {
 
         override fun isWanted(item: Transfer) = scope.isListed(item.peer.id, only, except)
 
-        override fun take(item: Transfer): CapResult<Long?> =
+        override fun take(item: Transfer): CapResult<Gain?> =
             when (val result = scope.caps.newCall(AcceptTransfer, AcceptTransfer.Request(item.peer, item.msgId.toString())).execute()) {
                 is CapResult.Err -> result
-                is CapResult.Ok -> CapResult.Ok(result.value.amount.takeIf { result.value.state == State.ACCEPTED })
+                is CapResult.Ok -> CapResult.Ok(result.value.amount.takeIf { result.value.state == State.ACCEPTED }?.let { moneyOf(item, it) })
             }
     }
 }

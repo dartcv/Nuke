@@ -52,6 +52,7 @@ class ModuleCatalogTest {
         "moments.publish" to "WRITE",
         "moments.refresh" to "READ, one conversation",
         "payment.accept_transfer" to "DESTRUCTIVE, one conversation",
+        "payment.open_gift" to "DESTRUCTIVE, one conversation",
         "payment.open_red_packet" to "DESTRUCTIVE, one conversation",
         "protocol.cgi_send" to "DESTRUCTIVE",
         "protocol.proto_decode" to "READ, one conversation",

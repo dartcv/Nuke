@@ -20,7 +20,7 @@ import java.io.File
 import java.util.Collections
 import kotlin.random.Random
 
-/** A message that brought the user money to take; [title] names it in the records, and [sender] is the wxid of who sent it. */
+/** A message that brought the user money or a gift to take; [title] names it in the records, and [sender] is the wxid of who sent it. */
 internal interface Incoming {
     val peer: Peer
     val sender: String
@@ -29,7 +29,15 @@ internal interface Incoming {
     val title: String
 }
 
-/** What a feature that takes money by itself lets the user choose, read anew each time. */
+/** What the user got, as the records and the [toast] say it; [amount] is for the thanks. */
+internal class Gain(val record: String, val toast: String, val amount: String = "")
+
+internal fun moneyOf(item: Incoming, fen: Long): Gain {
+    val amount = yuan(fen)
+    return Gain(Strings.get(R.string.payment_taken, amount), Strings.get(R.string.payment_taken_toast, item.title, amount), amount)
+}
+
+/** What a feature that takes something by itself lets the user choose, read anew each time. */
 internal interface TakerRules<T> {
     val delayMs: Int
     val randomDelayMs: Int
@@ -38,15 +46,15 @@ internal interface TakerRules<T> {
 
     fun isWanted(item: T): Boolean
 
-    /** What the user got in fen; null when there was nothing to take. Not on the main thread. */
-    fun take(item: T): CapResult<Long?>
+    /** Null when there was nothing to take. Not on the main thread. */
+    fun take(item: T): CapResult<Gain?>
 
     /** Nobody is thanked for what the user sent. */
     fun deservesThanks(item: T): Boolean = true
 }
 
 /**
- * Takes money by the rules of docs/07 section 4: one after the other, each once whatever happens, with everything checked again right
+ * Takes things by the rules of docs/07 section 4: one after the other, each once whatever happens, with everything checked again right
  * before. Needs [GetAccount]; thanks need [SendMessage], and a nickname in them what [nicknameOf] does.
  */
 internal class Taker<T : Incoming>(private val scope: FeatureScope, private val rules: TakerRules<T>, private val now: () -> Long) {
@@ -85,11 +93,10 @@ internal class Taker<T : Incoming>(private val scope: FeatureScope, private val 
     /** What makes the delays differ. */
     fun random(): Long = Random.nextLong(rules.randomDelayMs + 1L)
 
-    private fun taken(item: T, fen: Long, account: String) {
-        val amount = yuan(fen)
-        records.add(item.title, Outcome.DONE, Strings.get(R.string.payment_taken, amount))
-        if (rules.tellTaken) scope.ui.toast(R.string.payment_taken_toast, item.title, amount)
-        if (rules.deservesThanks(item)) sendThanks(item, amount, account)
+    private fun taken(item: T, gain: Gain, account: String) {
+        records.add(item.title, Outcome.DONE, gain.record)
+        if (rules.tellTaken) scope.ui.toast(gain.toast)
+        if (rules.deservesThanks(item)) sendThanks(item, gain.amount, account)
     }
 
     /** Once a minute in each chat: somebody may send a lot in a row. */

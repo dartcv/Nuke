@@ -289,6 +289,7 @@ interface DynamicCapabilityClient {
 | `moments.publish` | WRITE | 发朋友圈。微信收下就回答，之后才上传。MCP 客户端不能指定应用私有文件夹里的图片 |
 | `moments.delete` | DESTRUCTIVE | 删除自己的动态 |
 | `payment.open_red_packet`、`payment.accept_transfer` | DESTRUCTIVE | 领红包、收转账，返回金额（分）。只进不出；因为不能撤回，MCP 要用户单独允许才能调用 |
+| `payment.open_gift` | DESTRUCTIVE | 打开聊天里的礼物，或参与它的抽奖。收下礼物要填地址，是另一个请求，这里不会发出；公司的礼物只能在微信的页面里打开。MCP 同样要用户单独允许才能调用 |
 | `steps.rank` | READ | 微信运动今天的好友排行 |
 | `steps.like` | WRITE | 给排行榜里的好友点赞 |
 | `protocol.*` | — | 见 [08](08-protocol.md#5-协议能力) |

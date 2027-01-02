@@ -76,6 +76,9 @@ class StoredMessage(val message: Any) {
         const val TRANSFER = 419430449
         const val RED_PACKET = 436207665
 
+        /** Gifts from WeChat's shops, of two kinds that it treats alike. */
+        val GIFTS = setOf(-2130706383, -2113929167)
+
         /** The most common of the notes. */
         const val NOTE = 10000
 

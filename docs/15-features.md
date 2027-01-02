@@ -1,6 +1,6 @@
 # 15 功能列表
 
-现有 188 个功能，默认都关闭。它们按微信 8.0.81 编写；哪些还没有在真机上确认，见各阶段的真机测试清单。后两列是旧版 Nuke 与 [WeKit](https://github.com/Ujhhgtg/WeKit)（`dev` 分支）里对应的功能，只作对照：这里的实现都是对照微信的代码重新写的，没有使用它们的代码。
+现有 189 个功能，默认都关闭。它们按微信 8.0.81 编写；哪些还没有在真机上确认，见各阶段的真机测试清单。后两列是旧版 Nuke 与 [WeKit](https://github.com/Ujhhgtg/WeKit)（`dev` 分支）里对应的功能，只作对照：这里的实现都是对照微信的代码重新写的，没有使用它们的代码。
 
 ## 聊天界面
 
@@ -163,6 +163,7 @@
 | 自动收款 | 自动收下聊天里别人转给你的钱，和你自己点收款一样。不会付款，也不会退回转账 | `payment.accept_transfers` | chat/AutoReceiveTransferMoney | payment/auto-accept-transfers |
 | 修改显示的余额 | 修改服务页、钱包页和转账选择付款方式时显示的余额。只改这部手机上的显示，不影响真实的钱和微信的记录。从钱包点进去的页面仍显示真实金额 | `payment.balance_display` | beautify/ModifyWalletBalanceDisplay, beautify/ModifyTransferWalletBalanceDisplay | payment/modify-wallet-balance-display, payment/modify-transfer-wallet-balance-display |
 | 指纹支付 | 微信要求输入支付密码时，验证指纹后自动填入。密码只需保存一次，加密存在这部手机里，只有指纹能解开，手机指纹有变动就会失效。录入过这部手机指纹的人都能付款。如果微信自带的指纹支付可用，建议优先用微信的。需要安卓9以上 | `payment.fingerprint` | premium/FingerprintPay | payment/fingerprint-pay |
+| 自动抢礼物 | 自动打开群里收到的礼物，抢在别人前面，可以设置延迟，也可以参与抽奖，群里的其他人能看到。不会替你收下：要自己在聊天里填地址收下，超过 24 小时礼物会退回。私聊的礼物和群里的专属礼物别人抢不走，所以不处理。抢得太快太多可能会被微信风控 | `payment.open_gifts` | — | — |
 | 自动抢红包 | 自动打开聊天里收到的红包，也可以点按钮补领最近一天还没打开的。钱会进入你的零钱，聊天里的其他人能看到你领了。抢得太快太多可能会被微信风控 | `payment.open_red_packets` | chat/AutoReceiveRedPacket | payment/auto-open-red-packets, payment/open-history-red-packets |
 | 私聊红包自己也能领 | 发给好友的红包变成像群里那样可以分成几个，自己也能领其中一个。个数和金额由你填写，照常付款。只对新发的红包有效。如果提示请求不成功，请关闭此功能再发 | `payment.own_red_packets` | — | payment/allow-private-chat-receive-outgoing-red-packets |
 | 红包页面详情 | 红包详情页显示还剩几个、剩多少钱（以微信返回的数据为准），以及每个人领取的准确时间 | `payment.red_packet_details` | — | payment/display-red-packet-details |
