@@ -35,6 +35,9 @@ import me.dartcv.nuke.runtime.annotation.Requires
 internal class ForwardMessageHandler(private val host: HostServices, private val queries: QueryResults) : Handler<ForwardMessage.Request, Unit> {
     private val contacts = ContactReader(hostDatabase(queries))
 
+    /** Replaced in tests. */
+    internal var onMain = MAIN_THREAD
+
     override fun handle(ctx: HandlerContext, request: ForwardMessage.Request, reply: Reply<Unit>) {
         val account = host.uid() ?: return reply.notReady()
         if (Conversations.peerOf(request.to.id) != request.to) return reply.err(ErrorCode.INVALID_ARGUMENT, "The target is no friend or group of that type")
@@ -59,8 +62,7 @@ internal class ForwardMessageHandler(private val host: HostServices, private val
         if (length == 0 || message.mediaPath.isEmpty()) return reply.err(ErrorCode.NOT_FOUND, "WeChat has not loaded the voice yet")
         val copy = Members.invoke(queries.method(MessageQueries.CopyVoice), null, to.id, message.mediaPath, length) as String?
             ?: return reply.err(ErrorCode.NOT_FOUND, "WeChat no longer has the file of the voice")
-        if (!queries.uploadVoice(copy)) return reply.hostRejected(0, "WeChat did not take the voice")
-        reply.ok(Unit)
+        onMain { queries.uploadVoice(copy, reply, Unit) }
     }
 
     private companion object {

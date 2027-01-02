@@ -3,6 +3,8 @@ package me.dartcv.nuke.capability.impl.message
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.os.Handler
+import android.os.Looper
 import me.dartcv.nuke.capability.client.Caller
 import me.dartcv.nuke.capability.client.ErrorCode
 import me.dartcv.nuke.capability.model.Element
@@ -40,6 +42,7 @@ internal class FileSender(private val hooks: HookService, private val queries: Q
         BitmapFactory.Options().apply { inJustDecodeBounds = true }.also { BitmapFactory.decodeFile(file.path, it) }.run { maxOf(outWidth, outHeight) }
     }
     internal var makeVoice: (File, HandlerContext) -> Silk = { file, ctx -> voices.make(file) { ctx.isCanceled } }
+    internal var onMain = MAIN_THREAD
 
     fun bootstrap() {
         hooks.after(queries.method(MessageQueries.Insert)) {
@@ -111,10 +114,10 @@ internal class FileSender(private val hooks: HookService, private val queries: Q
         val key = path.parameterTypes[0].declaredFields.single { it.type == path.parameterTypes[0] && Modifier.isStatic(it.modifiers) }.apply { isAccessible = true }
         val target = Members.invoke(path, service(path), key.get(null), name, true, true) as String
         (Members.invoke(queries.method(MessageSendQueries.Create), null, target) as OutputStream).use { it.write(voice.bytes) }
-        if (Members.invoke(queries.method(MessageSendQueries.FinishVoice), null, name, voice.lengthMs, 0, null, null) != true || !queries.uploadVoice(name)) {
+        if (Members.invoke(queries.method(MessageSendQueries.FinishVoice), null, name, voice.lengthMs, 0, null, null) != true) {
             return reply.hostRejected(0, "WeChat did not take the voice")
         }
-        reply.ok(SendMessage.Response(null))
+        onMain { queries.uploadVoice(name, reply, SendMessage.Response(null)) }
     }
 
     /** What an app message has as its small picture; null when [file] is none. */
@@ -182,8 +185,19 @@ internal class FileSender(private val hooks: HookService, private val queries: Q
     }
 }
 
-/** Has WeChat send the voice [name], whose message is stored; false when it did not take it. */
-internal fun QueryResults.uploadVoice(name: String): Boolean {
-    val upload = constructor(MessageQueries.NewVoiceUpload).apply { isAccessible = true }.newInstance(name, 1)
-    return Members.invoke(method(MessageQueries.Enqueue), Members.invoke(method(MessageQueries.Queue), null), upload) == true
+internal val MAIN_THREAD: (() -> Unit) -> Unit = { Handler(Looper.getMainLooper()).post(it) }
+
+/**
+ * Has WeChat send the voice [name], whose message is stored, and answers the [reply], with [done] if it was taken. Main thread: WeChat makes
+ * a timer with each upload, which needs a thread with a Looper, and the workers of the capabilities have none.
+ */
+internal fun <R : Any> QueryResults.uploadVoice(name: String, reply: Reply<R>, done: R) {
+    val isTaken = try {
+        val upload = constructor(MessageQueries.NewVoiceUpload).apply { isAccessible = true }.newInstance(name, 1)
+        Members.invoke(method(MessageQueries.Enqueue), Members.invoke(method(MessageQueries.Queue), null), upload) == true
+    } catch (t: Throwable) {
+        // Here it would stop WeChat.
+        return reply.fail(t)
+    }
+    if (isTaken) reply.ok(done) else reply.hostRejected(0, "WeChat did not take the voice")
 }

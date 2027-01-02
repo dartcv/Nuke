@@ -53,8 +53,12 @@ class FileSenderTest {
         }
     }
 
+    /** WeChat's makes a timer for itself, and threw this on the module's own threads. */
     class Upload(val name: String, type: Int) {
-        init { calls += "upload $name" }
+        init {
+            check(isOnMain) { "looper and serial is null!" }
+            calls += "upload $name"
+        }
     }
 
     class Queue {
@@ -117,6 +121,7 @@ class FileSenderTest {
     private val handler = SendMessageHandler(hooks.service, FakeHost(), queries).apply {
         bootstrap()
         files.sizeOf = { if (it.extension == "txt") 0 else 100 }
+        files.onMain = { work -> isOnMain = true; work(); isOnMain = false }
         files.makeVoice = { file, _ -> Silk.read(file.readBytes()) ?: throw IOException("The file has no sound") }
     }
     private val feature = Caller.Feature("media.test")
@@ -179,6 +184,11 @@ class FileSenderTest {
         assertEquals(listOf("INVALID_ARGUMENT false"), send(Element.Voice(file("a.txt"))).log)
     }
 
+    @Test fun aVoiceThatWeChatFailsOnIsAnswered() {
+        handler.files.onMain = { it() }
+        assertEquals("and WeChat goes on", listOf("fail InvocationTargetException"), send(Element.Voice(file("a.silk", "\u0002#!SILK_V3\u0001\u0000a"))).log)
+    }
+
     @Test fun aDocumentIsAnAppMessageWithItsSize() {
         assertEquals("nobody waits for the upload", listOf("ok"), send(Element.Document(file("a.pdf", "12345"), "x/<y>.pdf")).log)
         assertEquals(listOf("app [] wxid_a a.pdf"), calls)
@@ -234,6 +244,7 @@ class FileSenderTest {
         val calls = mutableListOf<String>()
         val known = mutableSetOf<String>()
         var takesStickers = true
+        var isOnMain = false
         var xml = ""
         var result = Result(0, 9)
         lateinit var storage: File

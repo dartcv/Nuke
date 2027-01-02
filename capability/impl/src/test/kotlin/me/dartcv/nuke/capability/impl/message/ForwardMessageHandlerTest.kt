@@ -22,7 +22,10 @@ class ForwardMessageHandlerTest {
         val field_isSend = 0
     }
 
-    class Upload(val file: String, val kind: Int)
+    /** As in [FileSenderTest]. */
+    class Upload(val file: String, val kind: Int) {
+        init { check(isOnMain) { "looper and serial is null!" } }
+    }
 
     class Queue {
         fun add(upload: Upload): Boolean = Unit.let { Host.sent += listOf(upload.file, upload.kind) }.let { true }
@@ -55,7 +58,7 @@ class ForwardMessageHandlerTest {
         ),
         "message.forward",
     )
-    private val handler = ForwardMessageHandler(FakeHost(), queries)
+    private val handler = ForwardMessageHandler(FakeHost(), queries).apply { onMain = { work -> isOnMain = true; work(); isOnMain = false } }
     private val club = Peer(PeerType.GROUP, "1@chatroom")
     private val friend = Peer(PeerType.FRIEND, "wxid_a")
 
@@ -96,5 +99,9 @@ class ForwardMessageHandlerTest {
         )
         assertEquals(emptyList<Any>(), Host.sent)
         assertEquals(6, answers.count { it != "ok" })
+    }
+
+    private companion object {
+        var isOnMain = false
     }
 }
