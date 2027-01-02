@@ -58,6 +58,7 @@ class SurroundingsTest {
         override fun dialog(activity: Activity, content: DialogContent, run: (() -> Unit) -> Unit, onGone: () -> Unit) = object : OpenDialog {
             override fun setText(text: String) = Unit
             override fun setProgress(progress: Float) = Unit
+            override fun refresh() = Unit
             override fun close() = Unit.also { events += "closed" }
         }.also {
             answer = { run { content.answer(0, emptyList()) } }

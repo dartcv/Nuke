@@ -1,5 +1,5 @@
 import { type Bridge, BridgeFailure, endpoint } from "./bridge/client";
-import type { Account, AppStatus, Capability, CgiAnswer, CgiRequest, Conversation, DeviceReport, DialogAnswer, DialogContent, Diagnostics, Endpoints, Feature, FeatureOption, HistoryEntry, InitResult, Insets, Json, Language, McpSettings, McpState, ModuleInfo, Notification, PeerEntry, Queries, Settings, Template, Theme, TokenSpec } from "./bridge/protocol";
+import type { Account, AppStatus, Capability, CgiAnswer, CgiRequest, Conversation, DeviceReport, DialogAnswer, DialogContent, Diagnostics, Endpoints, Feature, FeatureOption, HistoryEntry, InitResult, Insets, Json, Language, McpSettings, McpState, ModuleInfo, Notification, PeerEntry, Queries, Settings, Template, Theme, TokenSpec, TrayActions } from "./bridge/protocol";
 import type { StringKey } from "./i18n/keys.gen";
 
 export type FileOption = Extract<FeatureOption, { kind: "file" }>;
@@ -455,6 +455,16 @@ export class Store {
     });
     return done;
   }
+
+  /** Does something with the files of the tray; undefined when that failed, which the user is told. */
+  async tray<A extends keyof TrayActions>(action: A, params: TrayActions[A][0]): Promise<TrayActions[A][1] | undefined> {
+    let result: TrayActions[A][1] | undefined;
+    await this.attempt(async () => void (result = (await this.bridge.call("ui.tray", { action, ...params })) as TrayActions[A][1]));
+    return result;
+  }
+
+  /** The module has changed the files or the switches. */
+  onTray = (changed: () => void): (() => void) => this.bridge.on("ui.trayChanged", changed);
 
   notify(key: StringKey) {
     this.set({ notice: { kind: "info", key } });

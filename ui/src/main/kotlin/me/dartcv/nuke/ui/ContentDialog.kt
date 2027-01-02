@@ -55,6 +55,10 @@ private class ContentDialog(private val activity: Activity, private val environm
         dialog.progressChanged()
     }
 
+    override fun refresh() {
+        main.post(dialog::trayChanged)
+    }
+
     override fun close() {
         question.drop()
         // A dialog of an Activity that is gone cannot be dismissed any more.

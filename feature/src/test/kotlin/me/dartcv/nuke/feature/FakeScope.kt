@@ -70,6 +70,9 @@ class FakeScope(private val results: Map<out Query, Any> = emptyMap()) : Feature
     val dialogs = ArrayList<DialogContent>()
     val dialogTexts = ArrayList<String>()
 
+    /** How often an open dialog was told to ask again. */
+    var refreshes = 0
+
     /** Work for later with its delay in ms; [runPosted] runs it. */
     val posted = ArrayList<Pair<Long, () -> Unit>>()
 
@@ -159,6 +162,7 @@ class FakeScope(private val results: Map<out Query, Any> = emptyMap()) : Feature
             return object : OpenDialog {
                 override fun setText(text: String) = Unit.also { dialogTexts += text }
                 override fun setProgress(progress: Float) = Unit
+                override fun refresh() = Unit.also { refreshes++ }
                 override fun close() = Unit
             }
         }

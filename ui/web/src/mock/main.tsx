@@ -1,6 +1,7 @@
 import strings from "virtual:strings";
 import { mount } from "../App";
 import { BridgeFailure, type Bridge } from "../bridge/client";
+import { mockTray } from "./tray";
 import type { AppStatus, Capability, DialogContent, Diagnostics, Endpoints, Feature, FeatureOption, Json, LockReason, McpState, PeerEntry, Queries, Settings } from "../bridge/protocol";
 
 // A simulated module for `npm run dev`. The page looks as in WeChat after a scan that found everything. Query parameters: samples, which adds what the module
@@ -238,8 +239,14 @@ const dialogs: Record<string, DialogContent> = {
 };
 const panel = ["scan", "pay", "moments", "channels", "mini_programs", "favorites", "search", "settings"];
 dialogs.panel = { ...plain, title: "Side panel", items: ["Scan", "Money", "Moments", "Channels", "Mini programs", "Favorites", "Search", "Nuke settings"], buttons: [], panel: { icons: panel } };
+dialogs.stickers = { ...plain, title: "表情面板", buttons: [], tray: "STICKERS" }; // i18n-ignore
+dialogs.voices = { ...plain, title: "语音面板", buttons: [], tray: "VOICES" }; // i18n-ignore
 const dialog = dialogs[query.get("dialog") ?? ""];
-if (dialog) {
+const tray = mockTray(dialog?.tray === "VOICES", query.has("empty"), () => notify("ui.trayChanged"));
+if (dialog?.tray) {
+  document.documentElement.toggleAttribute("data-dialog", true);
+  document.documentElement.style.background = "linear-gradient(rgb(0 0 0 / .28), rgb(0 0 0 / .28)), #ededed";
+} else if (dialog) {
   document.documentElement.toggleAttribute("data-dialog", true);
   document.documentElement.style.background = `linear-gradient(rgb(0 0 0 / .6), rgb(0 0 0 / .6)), url("${picture}") center / cover`;
 }
@@ -256,6 +263,7 @@ const bridge = {
           zygiskRecord: "pre_ok\nartifacts_written\nclassloader_ok\nnatives_registered\nbootstrap_returned" },
       };
     }
+    if (method === "ui.tray") return tray(params as never);
     if (method === "ui.answer" || method === "ui.close") console.info(method, JSON.stringify(params));
     if (method === "ui.pickPicture") notify("ui.picturePicked", { data: picture });
     if (method === "ui.pickFile") {

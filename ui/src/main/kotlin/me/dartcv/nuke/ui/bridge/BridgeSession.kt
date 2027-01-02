@@ -29,6 +29,9 @@ interface UiHost {
     /** The user's answer to the dialog that the page shows: the place of a button, or null for the one item in [chosen]; and what was [typed] and [picked]. */
     fun answer(button: Int?, chosen: List<Int>, typed: String, picked: List<String>)
 
+    /** Does [action] with the files that the page shows and gives the result for the page. May take long. */
+    fun tray(action: String, params: JSONObject): Any
+
     /** Theme and window insets, merged into the ui.init result. */
     fun environment(): JSONObject
 }
@@ -107,7 +110,7 @@ class BridgeSession(
         if (!validId || method == null || message.opt("jsonrpc") != "2.0") {
             return fail(if (validId) id ?: JSONObject.NULL else JSONObject.NULL, RpcError(INVALID_REQUEST, "Invalid request"))
         }
-        if (method == "cap.call" && isSlow(message.optJSONObject("params")?.opt("id"))) run(slow) { answer(id, method, message) } else answer(id, method, message)
+        if (isSlow(method, message.optJSONObject("params"))) run(slow) { answer(id, method, message) } else answer(id, method, message)
     }
 
     private fun answer(id: Any?, method: String, message: JSONObject) {
@@ -141,6 +144,7 @@ class BridgeSession(
             "ui.answer" -> JSONObject.NULL.also {
                 host.answer(params.opt("button") as? Int, params.list<Int>("chosen"), params.string("typed"), params.list<String>("peers"))
             }
+            "ui.tray" -> host.tray(params.string("action"), params)
             "cap.list" -> backend.list()
             "cap.call" -> {
                 val input = params.opt("input") ?: JSONObject()
@@ -190,8 +194,12 @@ class BridgeSession(
         /** These messages are short; longer ones are not parsed twice. */
         private const val AT_ONCE_LIMIT = 200
 
-        /** Capabilities, and the one of the management endpoints that loads many pictures. */
-        private fun isSlow(id: Any?) = id is String && (id == "module.peers.pictures" || !id.startsWith("module.") && !id.startsWith("app."))
+        /** Capabilities, the one of the management endpoints that loads many pictures, and what reads the files of a tray as a whole. */
+        private fun isSlow(method: String, params: JSONObject?): Boolean {
+            if (method == "ui.tray") return params?.opt("action") in setOf("pictures", "lengths")
+            val id = params?.opt("id") as? String
+            return method == "cap.call" && id != null && (id == "module.peers.pictures" || !id.startsWith("module.") && !id.startsWith("app."))
+        }
 
         /** Android's JSON parser accepts NaN and 1e999, which its writer then rejects. */
         fun isValidId(id: Any?): Boolean =

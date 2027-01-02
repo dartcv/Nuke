@@ -24,7 +24,7 @@
 
 - 不需要声明 Activity，不需要 Instrumentation Hook，三种加载方式都可用。
 - 返回键交给页面：Bridge 发出 `ui.back` 通知，React 先处理页面内返回，已在首页时关闭 Dialog。
-- 选图片要用到 Activity 的结果：`FilePicker` 从当前 Activity 打开系统的选择器，再 Hook 它的 `onActivityResult` 取回答案，所以不需要自己的 Activity。
+- 选图片要用到 Activity 的结果：`FilePicker` 从当前 Activity 打开系统的选择器，再 Hook 它的 `onActivityResult` 取回答案，所以不需要自己的 Activity。一次选多个文件时（`pickMany`）逐个交给调用方，每个都单独检查大小。
 
 ## 3. 技术栈与体积
 
@@ -75,12 +75,13 @@ package-lock ───┘                                         │
 | `ui.pickFile` | 为一个文件选项打开系统的文件选择，`{id, key, type, maxBytes, side}`。容器把文件交给 `module.options.set_file`（也用于移除，只提供给页面），内容不经过页面；完成后发通知 `ui.filePicked`，`{error}` 是没有成功的原因 |
 | `ui.restart` | 重启微信（所有进程）。先清除启动标记，这次退出不算启动崩溃。成功后页面随进程一起消失；三秒后页面还在，就提示没有重启 |
 | `ui.answer` | 只用于第 11 节的对话框：`{button, chosen, typed, peers}`，按钮的位置、选中的选项、输入的文字和选中的会话 ID；直接点一个选项时 `button` 为 `null` |
+| `ui.tray` | 只用于第 12 节的文件面板：`{action, …}`，`read` 返回所有包和文件，其余是页面上的一次操作（发送、试听、添加、移动、改名、删除、改设置）。`pictures` 与 `lengths` 要读文件，走能力的线程 |
 | `cap.list` | 能力与管理端点目录（含可用性与锁定原因链），按调用方过滤 |
 | `cap.call` | `{id, input}` → 结果。`id` 是管理端点或任何能力，后者的调用方身份为 `Caller.WebUi` |
 
 管理操作（功能开关、配置读写、诊断、重新扫描、MCP 令牌）都是 `module.*` 能力，统一走 `cap.call`，Bridge 不为它们单独加方法。
 
-Kotlin 推送的通知：`ui.back`、`ui.picturePicked`、`ui.filePicked`、`ui.themeChanged`、`ui.insetsChanged`、`ui.dialogText`（对话框的文字变了，如倒计时）、`ui.dialogProgress`（对话框的进度条变了）、`i18n.changed`、`config.changed`、`queries.changed`（扫描进度与结果）、`status.changed`（只在模块自身 App 中）。
+Kotlin 推送的通知：`ui.back`、`ui.picturePicked`、`ui.filePicked`、`ui.themeChanged`、`ui.insetsChanged`、`ui.dialogText`（对话框的文字变了，如倒计时）、`ui.dialogProgress`（对话框的进度条变了）、`ui.trayChanged`（文件面板里的文件变了，页面重新 `read`）、`i18n.changed`、`config.changed`、`queries.changed`（扫描进度与结果）、`status.changed`（只在模块自身 App 中）。
 
 ## 6. 页面
 
@@ -155,7 +156,7 @@ Kotlin 推送的通知：`ui.back`、`ui.picturePicked`、`ui.filePicked`、`ui.
 
 ## 10. 开发与调试
 
-- 浏览器开发：`npm run dev`，使用 `src/mock/main.tsx` 模拟 Bridge，假数据也在其中，字符串来自三份 `strings.xml` 生成的 JSON（只用于开发）。查询参数 `samples` 加上模块自己没有的例子（每种选项、每种状态、失败记录和功能模板），`many` 加上约 200 个功能，`theme=dark`、`lang=en`、`empty`、`fail`、`damaged`、`standalone` 切换场景，`mode=welcome`（或 `welcomeOnly`）显示首次欢迎，`dialog=ask`（或 `input`、`pin`、`forward`、`items`、`many`、`details`）显示第 11 节的对话框，`open=诊断|设备检测` 依次点击含有这些文字的按钮。
+- 浏览器开发：`npm run dev`，使用 `src/mock/main.tsx` 模拟 Bridge，假数据也在其中，字符串来自三份 `strings.xml` 生成的 JSON（只用于开发）。查询参数 `samples` 加上模块自己没有的例子（每种选项、每种状态、失败记录和功能模板），`many` 加上约 200 个功能，`theme=dark`、`lang=en`、`empty`、`fail`、`damaged`、`standalone` 切换场景，`mode=welcome`（或 `welcomeOnly`）显示首次欢迎，`dialog=ask`（或 `input`、`pin`、`forward`、`items`、`many`、`details`）显示第 11 节的对话框，`dialog=stickers`（或 `voices`）显示第 12 节的文件面板，加上 `empty` 是没有文件的样子，`open=诊断|设备检测` 依次点击含有这些文字的按钮。
 - 设备调试：调试构建中用 `chrome://inspect` 连接微信内的 WebView。
 - 类型检查：`tsc --noEmit` 作为构建的一部分；Bridge 消息类型在 `src/bridge/protocol.ts` 中定义。
 
@@ -170,3 +171,14 @@ Kotlin 推送的通知：`ui.back`、`ui.picturePicked`、`ui.filePicked`、`ui.
 - 用户的回答经 `ui.answer` 送回，返回键、点对话框外面和“取消”都算没有选择。一个对话框只有一个结果（`Question`）：回答、被用户关闭，或因为功能关闭、Activity 结束、页面出错而作废；作废时不通知功能。
 - 页面没起来之前看不到对话框，但它已经挡住了触摸，所以 8 秒内没有 `ui.init` 就关闭并写一条失败记录。没有退回系统对话框的做法。
 - 内容可能来自聊天，只经 Bridge 以 JSON 传递，不进入日志。
+
+## 12. 表情与语音面板
+
+「表情面板」「语音面板」在聊天里长按表情或语音按钮打开，是从下边升起的一块面板（`Tray.tsx`），容器与第 11 节相同，只是窗口压暗得浅一些，看得到后面的聊天。
+
+- 功能给 `DialogContent` 一个 `tray = FileTray`（`:feature:api`）：里面有哪些包、每个包有哪些文件，以及能对它们做什么。页面的操作经 `ui.tray` 到 `TrayCalls`（`:ui`），它检查参数后调用 `FileTray`；文件变了由 `OpenDialog.refresh()` 让页面重新读取。
+- **包**：表情包、语音包就是功能数据目录 `saved` 下的文件夹，直接放在 `saved` 里的文件属于「默认」包，所以旧版本存下的文件都还在。包可以新建、改名、删除（连同里面的文件），默认包不能改名和删除。上次打开的包会记住。
+- **发送**：点一下发送；打开“双击发送”后，第一下只是选中，语音同时试听，再点一次才发送。“发送后关闭面板”默认打开。这些设置就是功能自己的选项，在面板右上角和配置界面里都能改。
+- **管理**：长按一个文件进入多选，可以移动到别的包或删除，语音只选一个时还可以改名。右上角的加号一次可以选多个文件，加到正在看的包里。
+- **内容**：页面只拿到文件名、图片的 `data:` 地址和语音的时长，拿不到路径；图片与时长在滚动到时才读取。动图小于 200 KiB 时给原文件，更大的给一张静态缩略图，发送的始终是原文件。微信的语音是 SILK 格式，试听时用微信自己的解码方法转成 WAV（`VoiceQueries`），这个微信没有该方法时只能发送，不能试听。
+- 出错时 Bridge 只回 `NOT_FOUND`，不带文件名，文件名因此不会进入日志。

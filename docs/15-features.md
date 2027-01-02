@@ -78,10 +78,10 @@
 | 默认合并发送 | 在聊天里选了三张或更多图片时，自动勾选合并发送，可以手动取消 | `media.send_as_group` | — | chat/auto-enable-send-as-media-group |
 | 默认勾选原图 | 在聊天里选图片和视频时自动勾选“原图”，可以手动取消。原图更费流量 | `media.send_originals` | chat/AutoEnableSendOriginalMedia | chat/auto-enable-no-compress-on-send-media |
 | 音频作为语音发送 | 在聊天里长按语音按钮选择音频文件，前 60 秒会作为语音发出 | `media.send_voice_file` | — | chat/send-voice-file |
-| 表情面板 | 在聊天里长按表情按钮打开自己的图片，点一下作为表情发送，长按删除。可以添加图片或聊天里的表情 | `media.sticker_panel` | beautify/ChatToolbar | chat/sticker-panel, chat/save-to-panel |
+| 表情面板 | 在聊天里长按表情按钮打开自己的表情包，点一下作为表情发送。可以新建多个包，从文件或聊天里添加表情，长按多选后移动或删除；面板里可以打开双击发送、大图显示 | `media.sticker_panel` | beautify/ChatToolbar | chat/sticker-panel, chat/save-to-panel |
 | 自动查看原图 | 打开聊天里的图片或视频时自动加载原图，相当于点了“查看原图” | `media.view_originals` | chat/AutoViewOriginalMedia | chat/auto-view-original-media |
 | 修改语音时长 | 你发出的语音显示自定的时长，对方看到的也是它而不是真实时长。录音本身不变 | `media.voice_duration` | chat/FakeVoiceDuration | chat/fake-voice-duration |
-| 语音面板 | 在聊天里长按语音按钮打开自己的音频，点一下作为语音发送，长按删除。可以添加文件或聊天里的语音 | `media.voice_panel` | beautify/ChatToolbar | chat/voice-panel, chat/chat-toolbar, chat/chat-input-bar-enhancements |
+| 语音面板 | 在聊天里长按语音按钮打开自己的语音包，点一下作为语音发送，可以先试听。可以新建多个包，从文件或聊天里添加语音，长按多选后移动、改名或删除；面板里可以打开双击发送 | `media.voice_panel` | beautify/ChatToolbar | chat/voice-panel, chat/chat-toolbar, chat/chat-input-bar-enhancements |
 | 语音始终用扬声器播放 | 播放语音时，靠近耳朵或遮住手机顶部不再切换到听筒 | `media.voice_playback` | — | chat/voice-message-playback-optimization |
 
 | 表情管理器增强 | 在添加的单个表情页面加上全选、全不选、反选和导出按钮 | `media.sticker_manager` | chat/RemoveCustomStickersLimit | chat/StickersManagerEnhancements |

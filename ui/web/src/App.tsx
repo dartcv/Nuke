@@ -5,6 +5,7 @@ import { AppContext, useApp } from "./context";
 import { Panel } from "./components/Panel";
 import { Question } from "./components/Question";
 import { Restart } from "./components/Restart";
+import { Tray } from "./components/Tray";
 import { Welcome } from "./components/Welcome";
 import { translator } from "./i18n/i18n";
 import { accentVars, installPress, LayerContext, Page, Pages, Wallpaper } from "./nukeui";
@@ -27,6 +28,7 @@ function Shell() {
   // Decided when the page opens: clearing the data does not bring it up at once.
   const [welcome, setWelcome] = useState(state.settings?.welcomed === false);
   if (state.mode === "standalone") return <Standalone />;
+  if (state.dialog?.tray) return <Tray kind={state.dialog.tray} title={state.dialog.title} />;
   if (state.dialog) return state.dialog.panel ? <Panel dialog={state.dialog} /> : <Question dialog={state.dialog} />;
   if (state.mode === "welcome") return <Welcome onClose={() => void store.finishWelcome()} />;
   const welcomed = () => {

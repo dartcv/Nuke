@@ -46,6 +46,38 @@ export interface DialogContent {
   progress?: number | null;
   /** The items are a panel at the left edge, each with one of the pictures that Panel.tsx knows; `peers` of the answer opens a chat. */
   panel?: { icons: string[] } | null;
+  /** The page shows these files at the lower edge, which it reads and changes by ui.tray, and nothing else of this. */
+  tray?: TrayKind | null;
+}
+
+export type TrayKind = "STICKERS" | "VOICES";
+export interface TrayFile { id: string; name: string }
+/** The one with the id "" is always there and has no name of its own; the others are named by their ids. */
+export interface TrayPack { id: string; files: TrayFile[] }
+/** `shown` is the pack that the user looked at last. The switches are options of the feature, by their keys. */
+export interface TrayState { packs: TrayPack[]; shown: string; switches: Record<string, boolean> }
+
+/** What ui.tray does (TrayCalls.kt), to [params, result]. */
+export interface TrayActions {
+  read: [Empty, TrayState];
+  /** Data URLs by file; those without a picture are missing. */
+  pictures: [{ files: string[] }, Record<string, string>];
+  /** In ms. */
+  lengths: [{ files: string[] }, Record<string, number>];
+  send: [{ file: string }, null];
+  /** Here only, in the place of what played before. Gives its length in ms. */
+  play: [{ file: string }, number];
+  stop: [Empty, null];
+  show: [{ pack: string }, null];
+  switch: [{ key: string; on: boolean }, null];
+  /** Opens Android's page for files; ui.trayChanged follows when they are there. */
+  add: [{ pack: string }, null];
+  move: [{ files: string[]; pack: string }, TrayState];
+  remove: [{ files: string[] }, TrayState];
+  rename: [{ file: string; name: string }, TrayState];
+  add_pack: [{ name: string }, TrayState];
+  rename_pack: [{ pack: string; name: string }, TrayState];
+  remove_pack: [{ pack: string }, TrayState];
 }
 
 /** The place of a button, or null for a tap on the one item in `chosen`. The rest is there when the dialog asks for it, else empty. */
@@ -297,8 +329,10 @@ export interface Methods {
   /** Starts WeChat again, so the page is gone after it. */
   "ui.restart": [Empty, null];
   "ui.answer": [DialogAnswer, null];
+  /** The action is one of TrayActions, whose parameters stand beside it. */
+  "ui.tray": [{ action: keyof TrayActions; [key: string]: Json }, unknown];
   "cap.list": [Empty, { id: string; effect: "READ" | "WRITE" }[]];
   "cap.call": [{ id: string; input: unknown }, unknown];
 }
 
-export type Notification = "ui.back" | "ui.picturePicked" | "ui.filePicked" | "ui.themeChanged" | "ui.insetsChanged" | "ui.dialogText" | "ui.dialogProgress" | "i18n.changed" | "config.changed" | "queries.changed" | "status.changed";
+export type Notification = "ui.back" | "ui.picturePicked" | "ui.filePicked" | "ui.themeChanged" | "ui.insetsChanged" | "ui.dialogText" | "ui.dialogProgress" | "ui.trayChanged" | "i18n.changed" | "config.changed" | "queries.changed" | "status.changed";

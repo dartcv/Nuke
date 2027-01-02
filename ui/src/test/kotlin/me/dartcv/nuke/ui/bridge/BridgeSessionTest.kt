@@ -37,6 +37,7 @@ class BridgeSessionTest {
         override fun pickFile(id: String, key: String, type: String, maxBytes: Int, side: Int) { files += listOf(id, key, type, maxBytes, side) }
         override fun restart() { restarts++ }
         override fun answer(button: Int?, chosen: List<Int>, typed: String, picked: List<String>) { answers += listOf(button, chosen, typed, picked) }
+        override fun tray(action: String, params: JSONObject): Any = "$action ${params.opt("pack")}"
         override fun environment() = JSONObject().put("theme", "dark")
     }
     private val session = BridgeSession(backend, { it.run() }, { it.run() }, { scripts += it }, host)
@@ -74,6 +75,14 @@ class BridgeSessionTest {
             assertTrue(bad, reply().has("error"))
         }
         assertEquals(2, answers.size)
+    }
+
+    @Test fun theFilesOfATrayAreAskedFromTheHost() {
+        request("ui.tray", """{"action":"add","pack":"Cats"}""")
+        assertEquals("add Cats", reply().getString("result"))
+        scripts.clear()
+        request("ui.tray", "{}")
+        assertTrue(reply().has("error"))
     }
 
     @Test fun capListAndCallReturnResults() {
@@ -185,6 +194,10 @@ class BridgeSessionTest {
             quick.receive("""{"jsonrpc":"2.0","id":"$id","method":"cap.call","params":{"id":"$id"}}""")
         }
         assertEquals(2 to 1, slow.size to scripts.size)
+        for (action in listOf("pictures", "send", "lengths")) {
+            quick.receive("""{"jsonrpc":"2.0","id":"$action","method":"ui.tray","params":{"action":"$action"}}""")
+        }
+        assertEquals(4 to 2, slow.size to scripts.size)
     }
 
     @Test fun aVibrationDoesNotWaitForTheWorker() {

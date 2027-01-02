@@ -26,6 +26,7 @@ import android.widget.Toast
 import me.dartcv.nuke.i18n.Strings
 import me.dartcv.nuke.runtime.log.Log
 import me.dartcv.nuke.ui.bridge.BridgeBackend
+import me.dartcv.nuke.ui.bridge.BridgeError
 import me.dartcv.nuke.ui.bridge.BridgeSession
 import me.dartcv.nuke.ui.bridge.UiHost
 import org.json.JSONObject
@@ -104,6 +105,8 @@ class SettingsPage(
 
     fun progressChanged() = session.notify("ui.dialogProgress", JSONObject().put("progress", question?.progress ?: JSONObject.NULL))
 
+    fun trayChanged() = session.notify("ui.trayChanged")
+
     fun back() {
         if (pageReady) session.notify("ui.back") else onClose()
     }
@@ -132,7 +135,7 @@ class SettingsPage(
             window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             // At once, so that a tap is seen to work while the page still starts.
             window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            window.setDimAmount(DIM)
+            window.setDimAmount(if (question?.tray != null) TRAY_DIM else DIM)
         } else {
             // The page's own --background, so that it does not flash when it appears.
             window.setBackgroundDrawable(ColorDrawable(if (isDark) Color.rgb(10, 10, 10) else Color.rgb(244, 244, 246)))
@@ -225,6 +228,9 @@ class SettingsPage(
         override fun answer(button: Int?, chosen: List<Int>, typed: String, picked: List<String>) =
             activity.runOnUiThread { if (!released) question?.answer(button, chosen, typed, picked) }
 
+        override fun tray(action: String, params: JSONObject): Any =
+            (question?.tray ?: throw BridgeError("UNAVAILABLE", "The page shows no files")).call(action, params)
+
         override fun environment(): JSONObject {
             pageReady = true
             val environment = JSONObject().put("mode", mode).put("theme", theme).put("insets", insets)
@@ -263,6 +269,9 @@ class SettingsPage(
 
         /** As the page dims itself below its own dialogs. */
         private const val DIM = .6f
+
+        /** The chat above the files stays readable. */
+        private const val TRAY_DIM = .28f
 
         /** loadDataWithBaseURL loads the page itself through a data: URL, which is intercepted like any request. */
         fun isLocal(scheme: String?): Boolean = scheme == "data"

@@ -42,6 +42,10 @@ internal class PageDialog(
         if (!released) page?.progressChanged()
     }
 
+    fun trayChanged() {
+        if (!released) page?.trayChanged()
+    }
+
     /** Shows the dialog, or releases everything and rethrows. */
     override fun show() {
         try {

@@ -26,7 +26,7 @@ class FilePicker(private val hooks: HookService?, private val folder: File, priv
         class Failed(val reason: String) : Result
     }
 
-    private class Request(val maxBytes: Long, val done: (Result) -> Unit)
+    private class Request(val maxBytes: Long, val each: (Result) -> Unit, val done: () -> Unit)
 
     private val code = FIRST_CODE + COUNT.getAndIncrement() % 256
 
@@ -35,17 +35,27 @@ class FilePicker(private val hooks: HookService?, private val folder: File, priv
     private var request: Request? = null
 
     /** Main thread. [type] is such as "audio" with a star behind the slash; [done] runs on a background thread. A new call takes the place of one without an answer. */
-    fun pick(activity: Activity, type: String, maxBytes: Long, done: (Result) -> Unit) {
+    fun pick(activity: Activity, type: String, maxBytes: Long, done: (Result) -> Unit) = ask(activity, type, isMany = false, Request(maxBytes, done) {})
+
+    /** The same for any number of files. [each] gets one after the other, and its copy only lasts that long; [done] follows the last. */
+    fun pickMany(activity: Activity, type: String, maxBytes: Long, each: (Result) -> Unit, done: () -> Unit) = ask(activity, type, isMany = true, Request(maxBytes, each, done))
+
+    private fun ask(activity: Activity, type: String, isMany: Boolean, asked: Request) {
         if (hooks != null) {
             val answer = answerOf(activity.javaClass)
             if (watched.add(answer)) hooks.before(answer) { if (take(args[0], args[1], args[2], receiver as Activity)) returnEarly(null) }
         }
-        request = Request(maxBytes, done)
+        request = asked
         try {
-            activity.startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type), code)
+            val page = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                this.type = type
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, isMany)
+            }
+            activity.startActivityForResult(page, code)
         } catch (_: ActivityNotFoundException) {
             request = null
-            background { done(Result.Failed("Android has no file picker")) }
+            background { answer(asked, listOf { Result.Failed("Android has no file picker") }) }
         }
     }
 
@@ -53,10 +63,19 @@ class FilePicker(private val hooks: HookService?, private val folder: File, priv
     fun take(code: Any?, result: Any?, data: Any?, activity: Activity): Boolean {
         val asked = request?.takeIf { code == this.code } ?: return false
         request = null
-        val chosen = (data as? Intent)?.data.takeIf { result == Activity.RESULT_OK }
+        val chosen = if (result == Activity.RESULT_OK) chosen(data as? Intent) else emptyList()
         val resolver = activity.contentResolver
-        background { asked.done(if (chosen == null) Result.Cancelled else copy(resolver, chosen, asked.maxBytes)) }
+        background { answer(asked, chosen.map { { copy(resolver, it, asked.maxBytes) } }.ifEmpty { listOf { Result.Cancelled } }) }
         return true
+    }
+
+    /** Several come as a clip, a single one may come either way. */
+    private fun chosen(data: Intent?): List<Uri> =
+        data?.clipData?.let { clip -> (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri } } ?: listOfNotNull(data?.data)
+
+    private fun answer(asked: Request, results: List<() -> Result>) {
+        for (result in results) asked.each(result())
+        asked.done()
     }
 
     private fun copy(resolver: ContentResolver, from: Uri, maxBytes: Long): Result = try {

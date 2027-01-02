@@ -16,6 +16,8 @@ class Question(private val content: DialogContent, private val run: (() -> Unit)
     var progress: Float? = content.progress
     /** Whether what the user types is for nobody else's eyes. */
     val isSecret: Boolean get() = content.input?.isPin == true
+    /** What the page works with until it is gone. */
+    internal val tray: TrayCalls? = content.tray?.let(::TrayCalls)
     private var isDecided = false
     private var isGone = false
 
@@ -48,4 +50,5 @@ class Question(private val content: DialogContent, private val run: (() -> Unit)
         .put("buttons", JSONArray(content.buttons.map { JSONObject().put("text", it.text).put("main", it.isMain) }))
         .put("progress", progress ?: JSONObject.NULL)
         .put("panel", content.panel?.let { JSONObject().put("icons", JSONArray(it.icons)) } ?: JSONObject.NULL)
+        .put("tray", content.tray?.kind?.name ?: JSONObject.NULL)
 }

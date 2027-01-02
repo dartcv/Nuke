@@ -27,6 +27,8 @@ class DialogContent(
     val progress: Float? = null,
     /** Shows the items as a panel at the left edge, and not as a dialog. */
     val panel: PanelContent? = null,
+    /** Shows these files at the lower edge, and nothing else of the above. Nothing that the user does with them is an answer. */
+    val tray: FileTray? = null,
 ) {
     init {
         require(panel == null || panel.icons.size == items.size) { "Each item of a panel has a picture" }
@@ -95,6 +97,9 @@ interface OpenDialog {
 
     /** Moves the progress bar, 0 to 1. */
     fun setProgress(progress: Float)
+
+    /** Any thread. Has the page ask its [FileTray] again. */
+    fun refresh()
 
     /** Takes it away without an answer; nothing of its content is called. */
     fun close()
