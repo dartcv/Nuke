@@ -204,7 +204,7 @@
     <string name="web_peers_search">Search by name</string>
     <string name="web_peers_loading">Reading the contacts…</string>
     <string name="web_peers_failed">Tap to try again once WeChat is logged in.</string>
-    <string name="web_peers_kinds">Kind of chat</string>
+    <string name="web_peers_list">List</string>
     <string name="web_peers_friends">Friends</string>
     <string name="web_peers_group">Groups</string>
     <string name="web_peers_official">Official accounts</string>

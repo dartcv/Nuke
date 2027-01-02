@@ -201,7 +201,7 @@ pre.nk-code { white-space: pre-wrap; }
 .nk-segments [data-moved] { animation: nk-stretch .7s; }
 @keyframes nk-stretch { 0% { animation-timing-function: var(--standard); } 23% { transform: scale(1.06, .9); animation-timing-function: var(--bounce); } }
 .nk-segments > button { position: relative; flex: 1; min-width: 0; padding: 0 8px; border-radius: 18px; text-align: center; font-size: 13px; color: rgb(var(--text-2)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .16s; }
-.nk-segments > [aria-checked="true"], .nk-segments > [aria-selected="true"] { font-weight: 600; color: rgb(var(--accent-solid)); }
+.nk-segments > [aria-checked="true"] { font-weight: 600; color: rgb(var(--accent-solid)); }
 
 /* Buttons */
 .nk-button { flex: 1; min-width: 0; min-height: 42px; padding: 11px 12px; border-radius: 14.85px; text-align: center; font-weight: 600; color: rgb(var(--text-2)); background: var(--button); }

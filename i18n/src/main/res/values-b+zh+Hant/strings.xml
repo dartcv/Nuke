@@ -203,7 +203,7 @@
     <string name="web_peers_search">搜尋名稱</string>
     <string name="web_peers_loading">正在讀取通訊錄…</string>
     <string name="web_peers_failed">微信登入後再點一次重試。</string>
-    <string name="web_peers_kinds">聊天類別</string>
+    <string name="web_peers_list">清單</string>
     <string name="web_peers_friends">好友</string>
     <string name="web_peers_group">群組</string>
     <string name="web_peers_official">官方帳號</string>

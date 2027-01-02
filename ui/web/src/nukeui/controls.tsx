@@ -79,14 +79,8 @@ export function TextArea({ label, value, onChange, placeholder, maxLength, rows,
 
 interface Choice<V extends string> { label: string; value: V; options: { value: V; text: string }[]; onChange(value: V): void }
 
-/** One of a few short choices. */
-export const Segments = <V extends string>(choice: Choice<V>) => <Strip {...choice} />;
-
-/** The same look for the parts of a page, of which one shows at a time. */
-export const Tabs = <V extends string>(choice: Choice<V>) => <Strip {...choice} tabs />;
-
-/** The mark springs to the new choice and is stretched on its way. */
-function Strip<V extends string>({ label, value, options, onChange, tabs }: Choice<V> & { tabs?: boolean }) {
+/** One of a few short choices. The mark springs to the new one and is stretched on its way. */
+export function Segments<V extends string>({ label, value, options, onChange }: Choice<V>) {
   const index = options.findIndex((o) => o.value === value);
   const [moved, setMoved] = useState(0);
   const before = useRef(index);
@@ -95,13 +89,10 @@ function Strip<V extends string>({ label, value, options, onChange, tabs }: Choi
     before.current = index;
   }, [index]);
   return (
-    <div className="nk-segments" role={tabs ? "tablist" : "radiogroup"} aria-label={label}>
+    <div className="nk-segments" role="radiogroup" aria-label={label}>
       <i style={{ width: `calc((100% - 8px) / ${options.length})`, transform: `translateX(${index * 100}%)` }}><Mover key={moved} moved={moved > 0} /></i>
       {options.map((o) => (
-        <button
-          key={o.value} type="button" data-press role={tabs ? "tab" : "radio"} onClick={() => onChange(o.value)}
-          {...{ [tabs ? "aria-selected" : "aria-checked"]: o.value === value }}
-        >{o.text}</button>
+        <button key={o.value} type="button" data-press role="radio" aria-checked={o.value === value} onClick={() => onChange(o.value)}>{o.text}</button>
       ))}
     </div>
   );

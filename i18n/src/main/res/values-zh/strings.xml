@@ -203,7 +203,7 @@
     <string name="web_peers_search">搜索名称</string>
     <string name="web_peers_loading">正在读取通讯录…</string>
     <string name="web_peers_failed">微信登录后再点一次重试。</string>
-    <string name="web_peers_kinds">会话类别</string>
+    <string name="web_peers_list">列表</string>
     <string name="web_peers_friends">好友</string>
     <string name="web_peers_group">群聊</string>
     <string name="web_peers_official">公众号</string>

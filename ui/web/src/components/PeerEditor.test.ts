@@ -8,7 +8,7 @@ const peers: PeerEntry[] = [
 ];
 const names = (rows: { name: string }[]) => rows.map((r) => r.name);
 
-test("each tab has its own, the chosen first, also those that are gone", () => {
+test("each list has its own, the chosen first, also those that are gone", () => {
   const chosen = ["bob-1990", "9@im.chatroom", "wxid_gone", "gh_gone"];
   expect(names(peerRows(peers, chosen, "friend", ""))).toEqual(["Bob", "wxid_gone", "Alice"]);
   expect(peerRows(peers, chosen, "group", "")).toEqual([
@@ -17,12 +17,12 @@ test("each tab has its own, the chosen first, also those that are gone", () => {
   expect(names(peerRows(peers, chosen, "official", ""))).toEqual(["gh_gone", "Evening News"]);
 });
 
-test("the search stays in the tab and ignores case", () => {
+test("the search stays in the list and ignores case", () => {
   expect(names(peerRows(peers, [], "group", " FAM"))).toEqual(["Family"]);
   expect(peerRows(peers, [], "friend", "fam")).toEqual([]);
 });
 
-test("the tabs are what can be chosen, and the first with a choice is open", () => {
+test("the lists are what can be chosen, and the first with a choice is open", () => {
   expect(kindsOf({ groups: false })).toEqual(["friend"]);
   expect(kindsOf({ groups: true, official: false })).toEqual(["friend", "group"]);
   const all = kindsOf({ groups: true, official: true });

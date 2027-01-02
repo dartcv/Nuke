@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { type FeatureOption, kindOf, type PeerEntry, type PeerKind } from "../bridge/protocol";
 import { useApp } from "../context";
 import type { StringKey } from "../i18n/keys.gen";
-import { Avatar, CheckRow, Dialog, Group, Row, Tabs, TextField } from "../nukeui";
+import { Avatar, CheckRow, Dialog, Group, Row, SelectRow, TextField } from "../nukeui";
 import { describe } from "../state";
 import { type EditorProps, useTexts } from "./Options";
 import { inBatches } from "./pictures";
@@ -13,14 +13,14 @@ export type PeerRow = PeerEntry & { known: boolean };
 
 const KINDS: Record<PeerKind, StringKey> = { friend: "web_peers_friends", group: "web_peers_group", official: "web_peers_official" };
 
-/** What there is to choose from, in the order of the tabs. */
+/** What there is to choose from, in the order of the menu. */
 export const kindsOf = ({ groups, official }: { groups: boolean; official?: boolean }): PeerKind[] =>
   ["friend", ...(groups ? ["group" as const] : []), ...(official ? ["official" as const] : [])];
 
-/** The tab to open with: the first with something chosen in it. */
+/** The list to open with: the first with something chosen in it. */
 export const firstKind = (kinds: PeerKind[], chosen: string[]): PeerKind => kinds.find((kind) => chosen.some((id) => kindOf(id) === kind)) ?? kinds[0]!;
 
-/** What a tab shows: the chosen ones first, those that WeChat does not list any more among them. */
+/** What a list shows: the chosen ones first, those that WeChat does not list any more among them. */
 export function peerRows(peers: PeerEntry[], first: string[], kind: PeerKind, search: string): PeerRow[] {
   const byId = new Map(peers.map((p) => [p.id, p]));
   const needle = search.trim().toLowerCase();
@@ -59,7 +59,7 @@ function Picture({ peer, src, onSeen }: { peer: PeerRow; src?: string; onSeen(id
   return <Avatar ref={place} name={peer.name} src={src} />;
 }
 
-/** What the pickers share: the tabs and the search, the rows, and what may go wrong with them. `chosen` counts when it opens. */
+/** What the pickers share: the menu of lists and the search, the rows, and what may go wrong with them. `chosen` counts when it opens. */
 function usePeers(kinds: PeerKind[], chosen: string[]) {
   const { store, t } = useApp();
   const [peers, setPeers] = useState<PeerEntry[] | null>(null);
@@ -80,7 +80,11 @@ function usePeers(kinds: PeerKind[], chosen: string[]) {
   const label = t("web_peers_search");
   const tools = (
     <>
-      {kinds.length > 1 && <Tabs<PeerKind> label={t("web_peers_kinds")} value={kind} options={kinds.map((k) => ({ value: k, text: t(KINDS[k]) }))} onChange={setKind} />}
+      {kinds.length > 1 && (
+        <Group>
+          <SelectRow<PeerKind> title={t("web_peers_list")} value={kind} options={kinds.map((k) => ({ value: k, text: t(KINDS[k]) }))} onChange={setKind} />
+        </Group>
+      )}
       <TextField label={label} placeholder={label} icon="search" value={search} onChange={setSearch} clear={t("web_clear")} />
     </>
   );
@@ -100,7 +104,7 @@ export function PeerPicker({ chosen, kinds, limit, onChange }: { chosen: string[
         {notice}
         {rows.map((p) => <CheckRow key={p.id} {...texts(p)} on={chosen.includes(p.id)} onChange={(on) => toggle(p.id, on)} />)}
       </Group>
-      {/* With the number, since some of them may be in another tab. */}
+      {/* With the number, since some of them may be in another list. */}
       <p className={`nk-hint ${chosen.length > limit ? "wrong" : ""}`}>{t("web_option_chosen", chosen.length)} · {more || t("web_peers_limit", limit)}</p>
     </>
   );
