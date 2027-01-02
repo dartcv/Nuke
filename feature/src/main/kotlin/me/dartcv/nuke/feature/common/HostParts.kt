@@ -13,6 +13,14 @@ internal fun Class<*>.instanceFields(fits: (Class<*>) -> Boolean): List<Field> =
 @SuppressLint("DiscouragedApi")
 internal fun Context.hostIcon(name: String): Int = resources?.getIdentifier("icons_$name", "drawable", packageName) ?: 0
 
+/**
+ * WeChat's colour [name] as it is now: by night, and with the colours of a feature that changes them. It keeps the names of the
+ * colours that its pages share; [otherwise] stands in for one that it has dropped.
+ */
+@SuppressLint("DiscouragedApi")
+internal fun Context.hostColor(name: String, otherwise: Int): Int =
+    resources?.getIdentifier(name, "color", packageName)?.takeIf { it != 0 }?.let(::getColor) ?: otherwise
+
 internal fun Context.filledIcon(name: String): Int = hostIcon("filled_$name")
 
 /** What a listener of WeChat's works for: it is made from a lambda in an object of [type], which is in its one field of that type. */

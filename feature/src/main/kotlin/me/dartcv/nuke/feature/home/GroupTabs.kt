@@ -1,8 +1,12 @@
 package me.dartcv.nuke.feature.home
 
 import android.content.Context
-import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.text.SpannableStringBuilder
+import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -24,6 +28,7 @@ import me.dartcv.nuke.feature.api.boolOption
 import me.dartcv.nuke.feature.api.enumSetOption
 import me.dartcv.nuke.feature.api.peerGroupsOption
 import me.dartcv.nuke.feature.common.dp
+import me.dartcv.nuke.feature.common.hostColor
 import me.dartcv.nuke.feature.common.isNight
 import me.dartcv.nuke.feature.common.onCloseUi
 import me.dartcv.nuke.i18n.R
@@ -180,42 +185,62 @@ object GroupTabs : FeatureEntry {
         }
     }
 
-    /** The view with the tabs. */
+    /** The view with the tabs: the lower part of WeChat's title bar, by its colours. They share the width, and scroll when it is too small. */
     internal class Strip(context: Context) : HorizontalScrollView(context) {
         private val row = LinearLayout(context)
 
         init {
             isHorizontalScrollBarEnabled = false
             isFillViewport = true
-            // As WeChat's rows: the list has no color of its own, and shows what is behind it.
-            setBackgroundColor(if (context.isNight) NIGHT else Color.WHITE)
+            setBackgroundColor(context.hostColor("BW_93", if (context.isNight) 0xFF111111.toInt() else 0xFFEDEDED.toInt()))
             addView(row, MATCH_PARENT, MATCH_PARENT)
-            layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, context.dp(40f).toInt())
+            layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, context.dp(HEIGHT).toInt())
             // WeChat's adapter takes the taps of a header that has no listener.
             setOnClickListener {}
         }
 
         fun fill(tabs: List<Pair<Tab, Int>>, selected: Tab, onTap: (Tab) -> Unit) {
             row.removeAllViews()
-            for ((tab, unread) in tabs) row.addView(title(context, if (unread > 0) "${tab.title} $unread" else tab.title, tab === selected).apply { setOnClickListener { onTap(tab) } })
+            for ((tab, unread) in tabs) row.addView(title(context, tab.title, unread, tab === selected).apply { setOnClickListener { onTap(tab) } })
+            val shown = row.getChildAt(tabs.indexOfFirst { it.first === selected }) ?: return
+            // The tabs have their places after the next layout.
+            post { smoothScrollTo((shown.left + shown.right - width) / 2, 0) }
         }
     }
 
-    private fun title(context: Context, text: String, isSelected: Boolean) = TextView(context).apply {
-        this.text = text
+    private fun title(context: Context, title: String, unread: Int, isSelected: Boolean) = TextView(context).apply {
+        text = if (unread == 0) title else SpannableStringBuilder(title).append(" ${if (unread > 99) "99+" else unread}", RelativeSizeSpan(0.75f), 0)
         textSize = 15f
+        maxLines = 1
         gravity = Gravity.CENTER
-        val side = context.dp(14f).toInt()
+        val side = context.dp(12f).toInt()
         setPadding(side, 0, side, 0)
-        setTextColor(if (isSelected) SELECTED else OTHER)
-        if (isSelected) typeface = Typeface.DEFAULT_BOLD
-        layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, MATCH_PARENT)
+        val night = context.isNight
+        if (isSelected) {
+            setTextColor(context.hostColor("FG_0", if (night) 0xCCFFFFFF.toInt() else 0xE5000000.toInt()))
+            typeface = Typeface.DEFAULT_BOLD
+            background = mark(context)
+        } else {
+            setTextColor(context.hostColor("FG_1", if (night) 0x80FFFFFF.toInt() else 0x8C000000.toInt()))
+        }
+        // What is left of the width goes to all of them, so the texts stand in the middle of equal shares.
+        layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, MATCH_PARENT, 1f)
+    }
+
+    /** A short line in WeChat's green under the text. */
+    private fun mark(context: Context): Drawable {
+        val height = context.dp(3f).toInt()
+        val line = GradientDrawable().apply {
+            setColor(context.hostColor("Brand_100", 0xFF07C160.toInt()))
+            cornerRadius = height / 2f
+        }
+        return LayerDrawable(arrayOf(line)).apply {
+            setLayerGravity(0, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
+            setLayerSize(0, context.dp(18f).toInt(), height)
+            setLayerInsetBottom(0, context.dp(4f).toInt())
+        }
     }
 
     private const val MAX_PEERS = 200
-
-    /** Both can be read on WeChat's light and dark backgrounds. */
-    private const val SELECTED = 0xFF07C160.toInt()
-    private const val OTHER = 0xFF888888.toInt()
-    private const val NIGHT = 0xFF191919.toInt()
+    private const val HEIGHT = 42f
 }
