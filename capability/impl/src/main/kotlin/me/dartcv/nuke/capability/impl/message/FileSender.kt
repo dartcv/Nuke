@@ -109,7 +109,7 @@ internal class FileSender(private val hooks: HookService, private val queries: Q
             ?: return reply.hostRejected(0, "WeChat did not take the voice")
         val path = queries.method(MessageSendQueries.VoicePath)
         val key = path.parameterTypes[0].declaredFields.single { it.type == path.parameterTypes[0] && Modifier.isStatic(it.modifiers) }.apply { isAccessible = true }
-        val target = Members.invoke(path, service(path), key.get(null), name, false, true) as String
+        val target = Members.invoke(path, service(path), key.get(null), name, true, true) as String
         (Members.invoke(queries.method(MessageSendQueries.Create), null, target) as OutputStream).use { it.write(voice.bytes) }
         if (Members.invoke(queries.method(MessageSendQueries.FinishVoice), null, name, voice.lengthMs, 0, null, null) != true || !queries.uploadVoice(name)) {
             return reply.hostRejected(0, "WeChat did not take the voice")

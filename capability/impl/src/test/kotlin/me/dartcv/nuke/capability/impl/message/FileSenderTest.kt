@@ -41,7 +41,10 @@ class FileSenderTest {
         }
         fun addSticker(context: Context, path: String): String? = STICKER.takeIf { takesStickers }.also { calls += "add ${File(path).name}"; known += STICKER }
         fun sticker(context: Context, to: String, name: String): Boolean = (name in known).also { calls += "sticker $to $name" }
-        fun voicePath(key: Key, name: String, a: Boolean, b: Boolean) = File(voices, name).path
+
+        /** WeChat spreads the voices over folders, and makes one only for somebody who is going to write there. */
+        fun voicePath(key: Key, name: String, isForWriting: Boolean, isNew: Boolean) =
+            File(File(voices, "0f/3a").apply { if (isForWriting) mkdirs() }, "msg_$name.amr").path
     }
 
     class Key {
@@ -172,7 +175,7 @@ class FileSenderTest {
         val silk = "\u0002#!SILK_V3\u0001\u0000a\u0001\u0000b"
         assertEquals(listOf("ok"), send(Element.Voice(file("a.silk", silk))).log)
         assertEquals(listOf("voice wxid_a", "finish amr_1 40", "upload amr_1"), calls)
-        assertArrayEquals(silk.toByteArray(), File(voices, "amr_1").readBytes())
+        assertArrayEquals(silk.toByteArray(), File(voices, "0f/3a/msg_amr_1.amr").readBytes())
         assertEquals(listOf("INVALID_ARGUMENT false"), send(Element.Voice(file("a.txt"))).log)
     }
 

@@ -82,7 +82,10 @@ object MessageSendQueries {
         }
     })
 
-    /** Where the file of a voice is or is to be: a key that may be the empty one of its class, its name, and two flags for writing. Anchored on what it logs. */
+    /**
+     * Where the file of a voice is or is to be: a key that may be the empty one of its class, its name, and two flags, both true to write
+     * there. Without the first one WeChat does not make the folder. Anchored on what it logs.
+     */
     object VoicePath : MethodQuery(version = 1, { matcher { usingStrings("[f10]getVoiceFullPath, businessType: ") } })
 
     /** Writes a file of WeChat's own file system from the start. The only static method of its package with these types. */
