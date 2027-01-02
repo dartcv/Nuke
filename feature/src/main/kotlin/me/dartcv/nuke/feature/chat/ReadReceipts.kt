@@ -63,12 +63,12 @@ object ReadReceipts : FeatureEntry {
 
     override fun FeatureScope.install() {
         loadRecords()
-        onHold(ChatButton.PLUS, R.string.menu_read_receipt) { activity, peer ->
-            val endpoint = normalizeEndpoint(config[server]) ?: return@onHold ui.toast(R.string.feature_chat_read_receipts_no_server)
+        onHoldWritten(R.string.menu_read_receipt) { activity, peer ->
+            val endpoint = normalizeEndpoint(config[server]) ?: return@onHoldWritten ui.toast(R.string.feature_chat_read_receipts_no_server)
             val editor = queries.method(ChatInputQueries.Editor)
-            val bar = activity.window.decorView.shown(editor.declaringClass) ?: return@onHold
+            val bar = activity.window.decorView.shown(editor.declaringClass) ?: return@onHoldWritten
             val text = written(bar)
-            if (text.isBlank()) return@onHold ui.toast(R.string.feature_chat_read_receipts_empty)
+            if (text.isBlank()) return@onHoldWritten ui.toast(R.string.feature_chat_read_receipts_empty)
             val created = System.currentTimeMillis()
             background {
                 val told = send(endpoint, peer, text, created)

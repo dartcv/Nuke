@@ -11,8 +11,7 @@ import me.dartcv.nuke.feature.api.DialogContent
 import me.dartcv.nuke.feature.api.FeatureEntry
 import me.dartcv.nuke.feature.api.FeatureScope
 import me.dartcv.nuke.feature.api.TextInput
-import me.dartcv.nuke.feature.chat.ChatButton
-import me.dartcv.nuke.feature.chat.onHold
+import me.dartcv.nuke.feature.chat.onHoldWritten
 import me.dartcv.nuke.feature.common.shown
 import me.dartcv.nuke.host.reflect.Members
 import me.dartcv.nuke.host.service.StoredMessage
@@ -29,7 +28,7 @@ import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Holding the plus sign in a chat seals what the user has written and sends it; with nothing written it asks for the passphrase of the
+ * Holding the send button in a chat seals what the user has written and sends it; the plus sign, with nothing written, asks for the passphrase of the
  * chat. The menu of such a message opens it. Only what the user seals is sealed, and an opened text stands in a dialog and nowhere else.
  */
 @Feature(id = "message.secure", category = Category.MESSAGE)
@@ -49,9 +48,9 @@ object Secure : FeatureEntry {
 
     override fun FeatureScope.install() {
         val secrets = Secrets(folder)
-        onHold(ChatButton.PLUS, R.string.menu_secure) { activity, peer ->
+        onHoldWritten(R.string.menu_secure) { activity, peer ->
             val setText = queries.method(ChatInputQueries.SetText)
-            val bar = activity.window.decorView.shown(setText.declaringClass) ?: return@onHold
+            val bar = activity.window.decorView.shown(setText.declaringClass) ?: return@onHoldWritten
             val text = written(bar)
             background {
                 val secret = secrets.of(peer)

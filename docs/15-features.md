@@ -30,10 +30,10 @@
 | 旋转头像 | 聊天里的头像会一直转动 | `chat.rotate_avatars` | entertain/ChatAvatarRotator | — |
 | 滑动消息快捷操作 | 向左或向右滑动一条消息就能引用或复制 | `chat.swipe_actions` | chat/SwipeToQuoteMessage | chat/swipe-to-quote |
 
-| @所有人 | 在群里长按加号选择要 @ 的成员，把他们的 ID 写进消息来源，气泡里不出现 @ 文字 | `chat.mention_members` | — | chat_input_bar_menu/MentionMembers |
+| @所有人 | 在群里写好消息后长按发送按钮，选择要 @ 的成员，把他们的 ID 写进消息来源，气泡里不出现 @ 文字。开了回车键发送时长按加号 | `chat.mention_members` | — | chat_input_bar_menu/MentionMembers |
 | 探测群成员的真实姓名 | 借转账的姓名校验把常见中文姓氏逐个当作群成员真实名的首字尝试，不会真的转钱；每次猜测都会向服务器发请求 | `chat.real_name` | chat/RealNameFirstCharBruteForce | chat/BruteForceGroupMemberRealNamesFirstChar, chat/DisplayGroupMemberRealName, chat/DisplayGroupMemberRealNamesLastChar |
 | 伪造发给别人的聊天记录 | 用选择的联系人和文字拼出一条转发聊天记录并发到会话，对方看到的是转给他的记录 | `chat.fabricate_history` | — | chat/FabricateChatHistoryMessage |
-| 查看对方是否已读 | 把消息做成远程小图，通过自备的服务器统计有多少不同访客加载过它；需要服务器提供 /register、/pixel 和 /count | `chat.read_receipts` | — | chat/ReadReceipts |
+| 查看对方是否已读 | 写好消息后长按发送按钮（开了回车键发送时长按加号），消息带上一张远程小图，通过自备的服务器统计有多少不同访客加载过它；需要服务器提供 /register、/pixel 和 /count | `chat.read_receipts` | — | chat/ReadReceipts |
 | 悬浮标题栏 | 把聊天页的标题栏显示成带边距的圆角卡片，与下方输入框一致 | `chat.floating_header` | — | chat/FloatingChatHeader |
 | 重定向文件下载路径 | 把作为附件收到的文件按原文件名放进指定目录，重名时前面加数字 | `chat.redirect_download` | — | chat/RedirectDownloadPath |
 ## 消息
@@ -54,7 +54,7 @@
 | 一键撤回并编辑 | 长按两分钟内自己发出的文字，点“撤回编辑”就会撤回，并把内容放回输入框 | `message.recall_and_edit` | — | chat/quick-revoke-and-edit |
 | 消息复读 | 长按消息时多一项“复读”，点一下就把同样的内容再发到当前聊天。红包和转账不支持 | `message.repeat` | chat/RepeatMessages | chat/repeat-messages |
 | 语音、表情、文件保存到本地 | 长按消息时多一项“存到本地”，保存到Download/Nuke。微信还没下载的内容要先打开一次。语音是SILK格式，多数播放器不能直接播放 | `message.save_files` | — | chat/save-voices-to-local-storage、chat/download-images-to-local-storage、chat/save-stickers-to-local-storage、chat/download-files-to-local-storage |
-| 加密消息 | 写好消息后长按加号，用此聊天的口令加密发送；不写内容时长按加号可设置口令。长按收到的消息可解密，对方也需要本模块和同一口令。微信看不到内容，但知道谁在何时发给了谁。拿到你手机的人仍可能看到内容 | `message.secure` | — | chat/send-sec-msg, chat/anti-sec-msg |
+| 加密消息 | 写好消息后长按发送按钮，用此聊天的口令加密发送；不写内容时长按加号可设置口令。开了回车键发送时两种情况都长按加号。长按收到的消息可解密，对方也需要本模块和同一口令。微信看不到内容，但知道谁在何时发给了谁。拿到你手机的人仍可能看到内容 | `message.secure` | — | chat/send-sec-msg, chat/anti-sec-msg |
 | 自定义链接卡片 | 在下面填好卡片内容，在聊天里长按加号发送。卡片不带任何应用或公众号来源 | `message.send_card` | — | chat/send-card-message |
 | 表情以图片打开 | 长按表情时多一项“看大图”，用微信的图片查看器打开，可以放大和保存 | `message.sticker_as_picture` | chat/OpenEmojiAsImage | chat/view-sticker-as-image |
 | 消息转发到朋友圈 | 长按文字、图片、视频或链接，可以带着内容打开发表朋友圈的页面，编辑后再自己发表 | `message.to_moments` | moments/ForwardMessagesToMoments | moments/forward-messages-to-moments |

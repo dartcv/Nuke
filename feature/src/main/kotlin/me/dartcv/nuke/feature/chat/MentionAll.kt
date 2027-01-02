@@ -28,7 +28,7 @@ import me.dartcv.nuke.runtime.annotation.Feature
 import me.dartcv.nuke.runtime.annotation.Requires
 
 /**
- * Holding the plus button in a group lets the user choose members to mention without writing `@name` in the text. The
+ * Holding the send button in a group lets the user choose members to mention without writing `@name` in the text. The
  * chosen ids go into the message source, which is what WeChat's server reads for the mention; the text itself stays as written.
  */
 @Feature(id = "chat.mention_members", category = Category.CHAT)
@@ -58,12 +58,12 @@ object MentionAll : FeatureEntry {
             if (message.talker != chosen.first) return@before
             Members.invoke(queries.method(MentionQueries.MergeMsgSourceNode), null, info, "<atuserlist><![CDATA[${chosen.second}]]></atuserlist>", false)
         }
-        onHold(ChatButton.PLUS, R.string.menu_mention_members) { activity, peer ->
-            if (!Conversations.isGroup(peer.id)) return@onHold ui.toast(R.string.feature_chat_mention_group_only)
+        onHoldWritten(R.string.menu_mention_members) { activity, peer ->
+            if (!Conversations.isGroup(peer.id)) return@onHoldWritten ui.toast(R.string.feature_chat_mention_group_only)
             val editor = queries.method(ChatInputQueries.Editor)
-            val bar = activity.window.decorView.shown(editor.declaringClass) ?: return@onHold
+            val bar = activity.window.decorView.shown(editor.declaringClass) ?: return@onHoldWritten
             val text = written(bar)
-            if (text.isBlank()) return@onHold ui.toast(R.string.feature_chat_mention_empty)
+            if (text.isBlank()) return@onHoldWritten ui.toast(R.string.feature_chat_mention_empty)
             background {
                 val group = caps.newCall(ListGroupMembers, ListGroupMembers.Request(peer.id)).execute()
                 val members = (group as? CapResult.Ok)?.value?.members.orEmpty().filter { it.id != accountNow() }

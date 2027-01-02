@@ -18,7 +18,9 @@ import java.util.WeakHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
 /** A button of the bar below a chat; [id] is its name in WeChat's statistics. WeChat does nothing when one is held. */
-internal enum class ChatButton(val id: String) { PLUS("chat_plus_btn"), STICKERS("chat_emoji_button"), VOICE("chat_left_side_audio_btn") }
+internal enum class ChatButton(val id: String) {
+    PLUS("chat_plus_btn"), SEND("chat_send_btn"), STICKERS("chat_emoji_button"), VOICE("chat_left_side_audio_btn")
+}
 
 private class Held(val scope: FeatureScope, val button: ChatButton, val title: Int, val action: (Activity, Peer) -> Unit)
 
@@ -39,8 +41,18 @@ internal fun FeatureScope.onHold(button: ChatButton, title: Int, action: (Activi
         val view = arg<View>(0)
         if (views.add(view)) view.setOnLongClickListener { hold(button) }
     }
-    onClose { all -= held }
     onCloseUi { if (all.none { it.button == button }) views.forEach { it.setOnLongClickListener(null) } }
+    // Runs before the line above: the last is the first.
+    onClose { all -= held }
+}
+
+/**
+ * [onHold] for what takes the text that the user has written. As soon as there is one, WeChat shows the send button in the place of the
+ * plus button, unless the user has its enter key send.
+ */
+internal fun FeatureScope.onHoldWritten(title: Int, action: (Activity, Peer) -> Unit) {
+    onHold(ChatButton.PLUS, title, action)
+    onHold(ChatButton.SEND, title, action)
 }
 
 private fun hold(button: ChatButton): Boolean {
