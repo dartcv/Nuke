@@ -1,7 +1,6 @@
 package me.dartcv.nuke.feature.home
 
 import android.app.Activity
-import android.content.ContentValues
 import android.view.View
 import android.widget.HeaderViewListAdapter
 import android.widget.ListView
@@ -27,14 +26,18 @@ internal class ConversationRow(val view: View, val conversation: ListedConversat
 /** What an entry of the list stands for, as of now. [id] is also that of a box, such as the one with the public accounts. */
 internal class ListedConversation(val id: String, private val conversation: () -> Any?) {
     /** Whether there are new messages, or the user has marked it as unread. */
-    val isUnread: Boolean get() = (values?.getAsInteger("unReadCount") ?: 0) > 0 || (values?.getAsInteger("attrflag") ?: 0) and MARKED_UNREAD != 0
-    val isPinned: Boolean get() = (values?.getAsLong("flag") ?: 0) and PINNED != 0L
+    val isUnread: Boolean get() = number("unReadCount") > 0 || number("attrflag") and MARKED_UNREAD != 0L
+    val isPinned: Boolean get() = number("flag") and PINNED != 0L
 
-    private val values by lazy(LazyThreadSafetyMode.NONE) { conversation()?.let { Members.call(it, "convertTo") } as ContentValues? }
+    /** From the field: WeChat's convertTo() leaves out every column that was only read from the database. */
+    private fun number(column: String): Long {
+        val value = Members.fieldOrNull(conversation() ?: return 0, "field_$column")
+        return checkNotNull(value as? Number) { "WeChat's conversations have no $column" }.toLong()
+    }
 
     private companion object {
         const val PINNED = 1L shl 62
-        const val MARKED_UNREAD = 1 shl 20
+        const val MARKED_UNREAD = 1L shl 20
     }
 }
 
@@ -151,6 +154,45 @@ internal fun FeatureScope.conversationListIn(screen: View): View? {
 internal fun adapterOf(list: View): Any? = when (val adapter = if (list is ListView) list.adapter else Members.call(list, "getAdapter")) {
     is HeaderViewListAdapter -> adapter.wrappedAdapter
     else -> adapter
+}
+
+/**
+ * Main thread. Keeps a view that [create] makes as a header of the list, behind those of WeChat. WeChat may make a new list, so
+ * [attach] is for every row that appears. A feature that uses it names the queries for the headers of the RecyclerView, too.
+ */
+internal class ListHeader<V : View>(private val scope: FeatureScope, private val findList: () -> View?, private val create: (list: View) -> V) {
+    var view: V? = null
+        private set
+    private var list: View? = null
+    private var isWaiting = false
+
+    fun attach() {
+        if (isWaiting || list?.isAttachedToWindow == true) return
+        isWaiting = true
+        // A row appears while the list lays itself out, when it takes no header.
+        scope.post {
+            isWaiting = false
+            val found = findList()
+            // WeChat gives it the adapter last. Its own header that the list scrolls away has to stay the first.
+            if (found == null || found === list || adapterOf(found) == null) return@post
+            val added = create(found)
+            if (found is ListView) found.addHeaderView(added, null, false) else Members.invoke(scope.queries.method(ConversationListQueries.AddRecyclerHeader), found, added)
+            list = found
+            view = added
+        }
+    }
+
+    fun detach() {
+        val from = list ?: return
+        val added = view ?: return
+        list = null
+        view = null
+        if (from is ListView) {
+            from.removeHeaderView(added)
+        } else {
+            Members.invoke(scope.queries.method(ConversationListQueries.RemoveRecyclerHeader), adapterOf(from), added.hashCode().toLong(), true)
+        }
+    }
 }
 
 /** Both kinds of the list ask with an object that has the place to start at, and get one with the entries and the next place. */

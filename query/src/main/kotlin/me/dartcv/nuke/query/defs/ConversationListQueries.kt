@@ -25,6 +25,21 @@ object ConversationListQueries {
     object ClassicView : HostClass(CLASSIC)
     object RecyclerView : HostClass(RECYCLER)
 
+    /** Puts a view above the rows, behind the headers that are there. The ListView has this from Android. */
+    object AddRecyclerHeader : HostMethod(RECYCLER, "void addHeaderView(android.view.View)")
+
+    /**
+     * Takes a header out of the adapter of the RecyclerView; the view has a method for it too, which does nothing. Gets the hash
+     * code of the header, and whether to tell of this change alone. Anchored on the line it logs.
+     */
+    object RemoveRecyclerHeader : MethodQuery(version = 1, {
+        matcher {
+            returnType = "void"
+            paramTypes("long", "boolean")
+            usingEqStrings("[removeHeader] notifyDataSetChanged")
+        }
+    })
+
     /** Both views override it, and get every touch here before their rows do. */
     object ClassicTouch : HostMethod(CLASSIC, "boolean dispatchTouchEvent(android.view.MotionEvent)")
     object RecyclerTouch : HostMethod(RECYCLER, "boolean dispatchTouchEvent(android.view.MotionEvent)")

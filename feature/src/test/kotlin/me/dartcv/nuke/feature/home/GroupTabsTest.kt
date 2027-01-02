@@ -4,6 +4,7 @@ import me.dartcv.nuke.capability.model.Conversation
 import me.dartcv.nuke.capability.model.Conversations
 import me.dartcv.nuke.feature.FakeScope
 import me.dartcv.nuke.feature.api.PeerGroup
+import me.dartcv.nuke.feature.home.FakeConversations.Entry
 import me.dartcv.nuke.feature.home.FakeConversations.load
 import me.dartcv.nuke.feature.home.GroupTabs.Kind
 import me.dartcv.nuke.feature.home.GroupTabs.Tab
@@ -32,6 +33,16 @@ class GroupTabsTest {
     }
 
     private val scope = FakeScope(FakeConversations.queries + ConversationMenuStandIn().results).apply { showsDialogs = true }
+
+    @Test fun aTabShowsItsConversationsAlone() {
+        scope.values[GroupTabs.kinds] = setOf(Kind.UNREAD)
+        val home = GroupTabs.Home(scope)
+        with(GroupTabs) { scope.show(home) }
+        val entries = listOf(Entry("wxid_a"), Entry("wxid_b", unread = 2), Entry("1@chatroom"))
+        assertEquals(listOf("wxid_a", "wxid_b", "1@chatroom"), scope.load(entries))
+        home.select(home.tabs.single { it.kind == Kind.UNREAD })
+        assertEquals(listOf("wxid_b"), scope.load(entries))
+    }
 
     @Test fun aTabCanBeTheOnlyPlace() {
         scope.values[GroupTabs.own] = listOf(PeerGroup("Work", listOf("1@chatroom")))

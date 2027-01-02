@@ -1,14 +1,12 @@
 package me.dartcv.nuke.feature.home
 
-import android.app.Activity
 import android.content.Context
+import android.graphics.Color
 import android.graphics.Typeface
 import android.view.Gravity
-import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.view.ViewGroup.MarginLayoutParams
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -26,6 +24,7 @@ import me.dartcv.nuke.feature.api.boolOption
 import me.dartcv.nuke.feature.api.enumSetOption
 import me.dartcv.nuke.feature.api.peerGroupsOption
 import me.dartcv.nuke.feature.common.dp
+import me.dartcv.nuke.feature.common.isNight
 import me.dartcv.nuke.feature.common.onCloseUi
 import me.dartcv.nuke.i18n.R
 import me.dartcv.nuke.i18n.Strings
@@ -41,6 +40,7 @@ import me.dartcv.nuke.runtime.annotation.Requires
     queries = [
         ConversationListQueries.MainScreen::class, ConversationListQueries.ClassicView::class, ConversationListQueries.RecyclerView::class,
         ConversationListQueries.LoadPage::class, ConversationListQueries.Belongs::class, ConversationListQueries.EntryId::class,
+        ConversationListQueries.AddRecyclerHeader::class, ConversationListQueries.RemoveRecyclerHeader::class,
         ConversationListQueries.BindRow::class, ConversationListQueries.Reload::class,
         ConversationListQueries.TotalUnread::class, ConversationListQueries.UpdateUnread::class,
         ConversationMenuQueries.Create::class, ConversationMenuQueries.Select::class,
@@ -73,9 +73,10 @@ object GroupTabs : FeatureEntry {
             if (kind == null && peers == null) 0 else all.sumOf { if (!it.isMuted && has(it.peer.id) { it.unread > 0 }) it.unread else 0 }
     }
 
-    override fun FeatureScope.install() {
-        val home = Home(this)
-        onCloseUi(home::detach)
+    override fun FeatureScope.install() = show(Home(this))
+
+    internal fun FeatureScope.show(home: Home) {
+        onCloseUi(home.header::detach)
         filterConversations { !home.selected.has(it.id, it::isUnread) || home.selected.peers == null && it.id in home.apart }
         leaveOutOfUnread { it in home.apart }
         watchConversations { home.refresh() }
@@ -124,8 +125,9 @@ object GroupTabs : FeatureEntry {
     }
 
     /** Main thread, except for [selected]. */
-    private class Home(private val scope: FeatureScope) {
-        private var tabs = scope.tabs()
+    internal class Home(private val scope: FeatureScope) {
+        var tabs = scope.tabs()
+            private set
 
         /** What has its place only in the tabs of the user. */
         @Volatile
@@ -136,11 +138,11 @@ object GroupTabs : FeatureEntry {
         var selected = tabs.first()
             private set
         private var unread = emptyList<Conversation>()
-        private var strip: Strip? = null
+        val header = ListHeader(scope, { scope.conversationList() }) { list -> Strip(list.context).also(::fill) }
         private var isCounting = false
 
         fun refresh() {
-            attach()
+            header.attach()
             if (isCounting || !scope.config[numbers]) return
             isCounting = true
             // Rows come in many at once, and while the user scrolls.
@@ -164,79 +166,38 @@ object GroupTabs : FeatureEntry {
             refresh()
         }
 
-        fun detach() {
-            strip?.remove()
-            strip = null
-        }
-
-        private fun attach() {
-            // Asked for every row that comes into sight.
-            if (strip?.isAttachedToWindow == true) return
-            val list = scope.conversationList() ?: return
-            if (strip?.list === list) return
-            strip = Strip.above(list, scope.ui.activity) ?: return
-            fill()
-        }
-
-        private fun fill() {
+        private fun fill(strip: Strip? = header.view) {
             val numbered = scope.config[numbers]
             val common = unread.filter { it.peer.id !in apart }
-            strip?.fill(tabs.map { tab -> tab to if (numbered) tab.unreadIn(if (tab.peers == null) common else unread) else 0 }, selected) {
-                if (it === selected) return@fill
-                selected = it
-                fill()
-                scope.reloadConversations()
-            }
+            strip?.fill(tabs.map { tab -> tab to if (numbered) tab.unreadIn(if (tab.peers == null) common else unread) else 0 }, selected, ::select)
+        }
+
+        fun select(tab: Tab) {
+            if (tab === selected) return
+            selected = tab
+            fill()
+            scope.reloadConversations()
         }
     }
 
-    /** The view with the tabs. The [list] makes room for it by its margin, which WeChat sets to leave its own bar free. */
-    private class Strip(val list: View, private var above: Int) : HorizontalScrollView(list.context), View.OnLayoutChangeListener {
+    /** The view with the tabs. */
+    internal class Strip(context: Context) : HorizontalScrollView(context) {
         private val row = LinearLayout(context)
-        private val size = context.dp(40f).toInt()
 
         init {
             isHorizontalScrollBarEnabled = false
             isFillViewport = true
+            // As WeChat's rows: the list has no color of its own, and shows what is behind it.
+            setBackgroundColor(if (context.isNight) NIGHT else Color.WHITE)
             addView(row, MATCH_PARENT, MATCH_PARENT)
-            val parent = list.parent as ViewGroup
-            parent.addView(this, parent.indexOfChild(list) + 1, MarginLayoutParams(MATCH_PARENT, size).apply { topMargin = above })
-            makeRoom(above + size)
-            list.addOnLayoutChangeListener(this)
+            layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, context.dp(40f).toInt())
+            // WeChat's adapter takes the taps of a header that has no listener.
+            setOnClickListener {}
         }
 
         fun fill(tabs: List<Pair<Tab, Int>>, selected: Tab, onTap: (Tab) -> Unit) {
             row.removeAllViews()
             for ((tab, unread) in tabs) row.addView(title(context, if (unread > 0) "${tab.title} $unread" else tab.title, tab === selected).apply { setOnClickListener { onTap(tab) } })
-        }
-
-        /** WeChat sets the margin anew when the window changes. */
-        override fun onLayoutChange(v: View, left: Int, top: Int, right: Int, bottom: Int, oldLeft: Int, oldTop: Int, oldRight: Int, oldBottom: Int) {
-            val margin = (list.layoutParams as MarginLayoutParams).topMargin
-            if (margin == above + size) return
-            above = margin
-            post {
-                layoutParams = (layoutParams as MarginLayoutParams).apply { topMargin = above }
-                makeRoom(above + size)
-            }
-        }
-
-        fun remove() {
-            list.removeOnLayoutChangeListener(this)
-            makeRoom(above)
-            (parent as? ViewGroup)?.removeView(this)
-        }
-
-        private fun makeRoom(margin: Int) {
-            list.layoutParams = (list.layoutParams as MarginLayoutParams).apply { topMargin = margin }
-        }
-
-        companion object {
-            /** Null as long as WeChat has not set the margin. It sets one only where there is none. */
-            fun above(list: View, activity: Activity?): Strip? {
-                val margin = (list.layoutParams as? MarginLayoutParams)?.topMargin ?: return null
-                return if (margin > 0 || activity?.isInMultiWindowMode == true) Strip(list, margin) else null
-            }
         }
     }
 
@@ -256,4 +217,5 @@ object GroupTabs : FeatureEntry {
     /** Both can be read on WeChat's light and dark backgrounds. */
     private const val SELECTED = 0xFF07C160.toInt()
     private const val OTHER = 0xFF888888.toInt()
+    private const val NIGHT = 0xFF191919.toInt()
 }

@@ -3,14 +3,16 @@ package me.dartcv.nuke.feature.home
 import android.view.View
 import me.dartcv.nuke.feature.FakeScope
 import me.dartcv.nuke.feature.home.FakeConversations.Adapter
+import me.dartcv.nuke.feature.home.FakeConversations.ClassicView
+import me.dartcv.nuke.feature.home.FakeConversations.Conversation
 import me.dartcv.nuke.feature.home.FakeConversations.Counter
 import me.dartcv.nuke.feature.home.FakeConversations.Entry
-import me.dartcv.nuke.feature.home.FakeConversations.Holder
 import me.dartcv.nuke.feature.home.FakeConversations.Page
 import me.dartcv.nuke.feature.home.FakeConversations.RecyclerView
 import me.dartcv.nuke.feature.home.FakeConversations.Request
 import me.dartcv.nuke.feature.home.FakeConversations.Row
 import me.dartcv.nuke.feature.home.FakeConversations.Source
+import me.dartcv.nuke.feature.home.FakeConversations.bindRow
 import me.dartcv.nuke.feature.home.FakeConversations.load
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -43,7 +45,7 @@ class ConversationListTest {
         val source = object : Source() {
             override fun load(request: Request): Page {
                 starts += request.start
-                return FakeConversations.page(request, listOf("c"))
+                return FakeConversations.page(request, listOf(Entry("c")))
             }
         }
         scope.hideConversations { it != "c" }
@@ -64,11 +66,60 @@ class ConversationListTest {
     @Test fun tellsTheRowOfAConversation() {
         val rows = ArrayList<ConversationRow>()
         scope.watchConversations { rows += it }
-        val holder = Holder()
-        val row = Row(holder = holder)
-        holder.content = row
-        scope.call(FakeConversations.bind, 3, holder, Entry("a"), null)
+        val row = scope.bindRow(Entry("a"))
         assertEquals("a", rows.single().id)
         assertSame(row, rows.single().view)
+    }
+
+    @Test fun aHeaderComesOnceAndGoes() {
+        val classic = ClassicView()
+        val adapter = Adapter()
+        for ((list, headers) in listOf(classic to classic.headers, RecyclerView(adapter) to adapter.headers)) {
+            headers += View(null)
+            val header = ListHeader(scope, { list }) { View(null) }
+            // As the first rows appear.
+            header.attach()
+            header.attach()
+            assertEquals("the list cannot take it while it lays itself out", 1, headers.size)
+            scope.runPosted()
+            header.attach()
+            scope.runPosted()
+            assertEquals(2, headers.size)
+            assertSame("behind WeChat's own", header.view, headers[1])
+            header.detach()
+            assertEquals(1, headers.size)
+            assertNull(header.view)
+        }
+    }
+
+    @Test fun aNewListGetsAHeaderToo() {
+        val old = ClassicView()
+        val new = ClassicView()
+        var list = old
+        val header = ListHeader(scope, { list }) { View(null) }
+        header.attach()
+        scope.runPosted()
+        old.isInWindow = false
+        list = new
+        header.attach()
+        scope.runPosted()
+        assertSame(header.view, new.headers.single())
+    }
+
+    /** WeChat gives the list its own headers first, and the adapter last. It takes its first header for the one to scroll away. */
+    @Test fun aHeaderWaitsForThoseOfWeChat() {
+        val list = ClassicView(rows = null)
+        val header = ListHeader(scope, { list }) { View(null) }
+        header.attach()
+        scope.runPosted()
+        assertEquals(0, list.headers.size)
+    }
+
+    @Test fun tellsWhatIsUnreadOrPinned() {
+        fun stateOf(conversation: Conversation) = ListedConversation("a") { conversation }.run { isUnread to isPinned }
+        assertEquals(false to false, stateOf(Conversation(field_flag = 5)))
+        assertEquals(true to false, stateOf(Conversation(field_unReadCount = 2)))
+        assertEquals("marked by the user", true to false, stateOf(Conversation(field_attrflag = 1 shl 20)))
+        assertEquals(false to true, stateOf(Conversation(field_flag = (1L shl 62) + 5)))
     }
 }
