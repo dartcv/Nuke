@@ -91,6 +91,10 @@ class SettingsPage(
         web.setOnApplyWindowInsetsListener { _, i -> i.also(::updateInsets) }
         layOutEdgeToEdge(window)
         if (overlay) web.setBackgroundColor(Color.TRANSPARENT)
+        if (question?.isSecret == true) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            web.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        }
         // The style has to know before the page is first drawn.
         val document = if (!overlay) html else html.replaceFirst("<html", "<html data-dialog")
         web.loadDataWithBaseURL(BASE_URL, document, "text/html", "utf-8", null)

@@ -47,9 +47,25 @@ class QuestionTest {
         assertTrue(events.isEmpty())
     }
 
+    @Test fun aPinIsExactlySoManyDigits() {
+        val pin = TextInput(maxLength = 4, isPin = true)
+        asking(pin, null).answer(1, emptyList(), "0123", emptyList())
+        assertEquals(listOf("0123 to []"), events)
+        for (wrong in listOf("", "012", "01234", "12a4", "١٢٣٤")) asking(pin, null).answer(1, emptyList(), wrong, emptyList())
+        assertEquals(5, failures.size)
+        // Giving up half way is no mistake.
+        asking(pin, null).answer(0, emptyList(), "01", emptyList())
+        assertEquals(5, failures.size)
+        assertEquals(1, events.size)
+    }
+
+    @Test fun onlyAPinIsSecret() {
+        assertEquals(listOf(true, false, false), listOf(TextInput(maxLength = 4, isPin = true), TextInput(), null).map { asking(it, null).isSecret })
+    }
+
     @Test fun thePageHearsWhatToAskFor() {
         val json = asking(TextInput("Name", "Al", 5, lines = 3), PeerChoice(limit = 2, chosen = listOf("wxid_a"))).toJson()
-        assertEquals(JSONObject("""{"hint":"Name","text":"Al","maxLength":5,"lines":3,"mayBeEmpty":false}""").toString(), json.getJSONObject("input").toString())
+        assertEquals(JSONObject("""{"hint":"Name","text":"Al","maxLength":5,"lines":3,"mayBeEmpty":false,"pin":false}""").toString(), json.getJSONObject("input").toString())
         assertEquals(JSONObject("""{"groups":true,"official":false,"limit":2,"chosen":["wxid_a"]}""").toString(), json.getJSONObject("peers").toString())
     }
 

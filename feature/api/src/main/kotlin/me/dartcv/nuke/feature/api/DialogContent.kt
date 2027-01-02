@@ -30,6 +30,9 @@ class DialogContent(
     fun answer(button: Int?, chosen: List<Int>, typed: String = "", picked: List<String> = emptyList()) {
         require(chosen.size <= maxOf(1, limit) && chosen.all { it in items.indices }) { "The dialog has no such items" }
         require(typed.length <= (input?.maxLength ?: 0)) { "The text is too long" }
+        // A button beside the main one may be tapped with half of it there.
+        val isWhole = typed.length == input?.maxLength || button?.let { buttons[it].isMain } != true
+        require(input?.isPin != true || isWhole && typed.all { it in '0'..'9' }) { "The text is no PIN" }
         require(picked.size <= (peers?.limit ?: 0) && picked.all { peers?.takes(it) == true }) { "The dialog has no such conversations" }
         if (button == null) return onItem(chosen.single())
         val onTap = buttons[button].onTap ?: return onCancel()
@@ -37,8 +40,13 @@ class DialogContent(
     }
 }
 
-/** Shows [text] at first, and [hint] while it is empty. More than one of [lines] also takes line breaks. */
-class TextInput(val hint: String = "", val text: String = "", val maxLength: Int = 200, val lines: Int = 1, val mayBeEmpty: Boolean = false) {
+/**
+ * Shows [text] at first, and [hint] while it is empty. More than one of [lines] also takes line breaks. With [isPin] it takes exactly
+ * [maxLength] digits, hides them until the user wants to see them, and keeps the dialog out of screenshots and from password managers.
+ */
+class TextInput(
+    val hint: String = "", val text: String = "", val maxLength: Int = 200, val lines: Int = 1, val mayBeEmpty: Boolean = false, val isPin: Boolean = false,
+) {
     init {
         require(maxLength > 0 && text.length <= maxLength && lines > 0) { "The text does not fit" }
     }

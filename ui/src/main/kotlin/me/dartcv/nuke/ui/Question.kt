@@ -14,6 +14,8 @@ class Question(private val content: DialogContent, private val run: (() -> Unit)
     var text: String = content.text
     @Volatile
     var progress: Float? = content.progress
+    /** Whether what the user types is for nobody else's eyes. */
+    val isSecret: Boolean get() = content.input?.isPin == true
     private var isDecided = false
     private var isGone = false
 
@@ -41,7 +43,7 @@ class Question(private val content: DialogContent, private val run: (() -> Unit)
     internal fun toJson(): JSONObject = JSONObject().put("title", content.title).put("text", text).put("items", JSONArray(content.items)).put("limit", content.limit)
         .put("sections", JSONArray(content.sections.map { section -> JSONObject().put("title", section.title).put("rows", JSONArray(section.rows.map { JSONArray(listOf(it.label, it.value)) })) }))
         .put("note", content.note)
-        .put("input", content.input?.let { JSONObject().put("hint", it.hint).put("text", it.text).put("maxLength", it.maxLength).put("lines", it.lines).put("mayBeEmpty", it.mayBeEmpty) } ?: JSONObject.NULL)
+        .put("input", content.input?.let { JSONObject().put("hint", it.hint).put("text", it.text).put("maxLength", it.maxLength).put("lines", it.lines).put("mayBeEmpty", it.mayBeEmpty).put("pin", it.isPin) } ?: JSONObject.NULL)
         .put("peers", content.peers?.let { JSONObject().put("groups", it.groups).put("official", it.official).put("limit", it.limit).put("chosen", JSONArray(it.chosen)) } ?: JSONObject.NULL)
         .put("buttons", JSONArray(content.buttons.map { JSONObject().put("text", it.text).put("main", it.isMain) }))
         .put("progress", progress ?: JSONObject.NULL)

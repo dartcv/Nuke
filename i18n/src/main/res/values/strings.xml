@@ -73,6 +73,7 @@
     <string name="web_copy">Copy</string>
     <string name="web_copied">Copied</string>
     <string name="web_copy_failed">Could not copy. Hold the text to copy it yourself.</string>
+    <string name="web_show_password">Show the password</string>
     <string name="web_save_failed">Not saved. The previous value is back.</string>
     <string name="web_action_failed">That did not work</string>
     <string name="web_action_run">Run</string>
@@ -980,10 +981,8 @@
     <string name="option_calls_no_ringtone_except_desc">For both directions</string>
     <string name="payment_red_packet_details_count">%1$d of %2$d taken</string>
     <string name="payment_red_packet_details_amount">, %1$s of %2$s yuan, %3$s left</string>
-    <string name="payment_fingerprint_warning">The password is encrypted and never leaves this phone. WeChat blocks payments for a while after several wrong ones, so check it twice.</string>
+    <string name="payment_fingerprint_warning">The password is encrypted and never leaves this phone. WeChat blocks payments for a while after several wrong ones, so check it before you confirm.</string>
     <string name="payment_fingerprint_enter">6-digit payment password</string>
-    <string name="payment_fingerprint_repeat">Once more</string>
-    <string name="payment_fingerprint_mismatch">Enter the same 6 digits twice</string>
     <string name="payment_fingerprint_keep">Store the payment password</string>
     <string name="payment_fingerprint_pay">Pay by fingerprint</string>
     <string name="payment_fingerprint_kept">The payment password is stored</string>

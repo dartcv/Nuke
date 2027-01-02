@@ -2,27 +2,22 @@ package me.dartcv.nuke.feature.payment
 
 import android.annotation.SuppressLint
 import android.annotation.TargetApi
-import android.app.Activity
-import android.app.AlertDialog
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
 import android.os.Build
 import android.os.CancellationSignal
-import android.text.InputFilter
-import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
-import android.view.WindowManager
-import android.view.inputmethod.EditorInfo
-import android.widget.EditText
-import android.widget.LinearLayout
 import me.dartcv.nuke.capability.spec.account.GetAccount
+import me.dartcv.nuke.feature.api.DialogButton
+import me.dartcv.nuke.feature.api.DialogContent
 import me.dartcv.nuke.feature.api.FeatureEntry
 import me.dartcv.nuke.feature.api.FeatureScope
+import me.dartcv.nuke.feature.api.TextInput
 import me.dartcv.nuke.feature.api.actionOption
 import me.dartcv.nuke.feature.api.after
 import me.dartcv.nuke.feature.common.accountNow
-import me.dartcv.nuke.feature.common.dp
+
 import me.dartcv.nuke.host.reflect.Members
 import me.dartcv.nuke.i18n.R
 import me.dartcv.nuke.i18n.Strings
@@ -76,7 +71,7 @@ object FingerprintPay : FeatureEntry {
     /** Whether the page in front sets a new payment password, where the old one would be wrong. */
     private fun FeatureScope.isForNewPassword(): Boolean = ui.activity?.javaClass?.simpleName in NEW_PASSWORD_PAGES
 
-    /** The dialog that is open, of which there is one at most. Main thread. */
+    /** Android's dialog that is open, of which there is one at most. Main thread. */
     private class Open {
         var close: (() -> Unit)? = null
     }
@@ -138,34 +133,19 @@ object FingerprintPay : FeatureEntry {
         })
     }
 
-    /** A plain dialog of Android's, not one of the module's page, so that the password passes through nothing but this class. */
+    /** The page asks for it as a PIN, and its answer comes here alone. */
     private fun FeatureScope.enterPassword(vault: PasswordVault, open: Open) {
-        val activity = ui.activity?.takeIf { open.close == null } ?: return
-        val fields = List(2) { passwordField(activity, if (it == 0) R.string.payment_fingerprint_enter else R.string.payment_fingerprint_repeat) }
-        val box = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            val space = activity.dp(20f).toInt()
-            setPadding(space, space / 2, space, 0)
-            fields.forEach(::addView)
+        ui.dialog {
+            DialogContent(
+                title = Strings.get(R.string.option_payment_fingerprint_set_password_title),
+                text = Strings.get(R.string.payment_fingerprint_warning),
+                input = TextInput(Strings.get(R.string.payment_fingerprint_enter), maxLength = LENGTH, isPin = true),
+                buttons = listOf(
+                    DialogButton(Strings.get(R.string.web_cancel)),
+                    DialogButton(Strings.get(R.string.web_confirm), isMain = true) { keep(typed.toByteArray(), vault, open) },
+                ),
+            )
         }
-        val dialog = AlertDialog.Builder(activity)
-            .setTitle(Strings.get(R.string.option_payment_fingerprint_set_password_title))
-            .setMessage(Strings.get(R.string.payment_fingerprint_warning))
-            .setView(box)
-            .setNegativeButton(Strings.get(R.string.web_cancel), null)
-            .setPositiveButton(Strings.get(R.string.web_confirm)) { _, _ ->
-                val (password, repeated) = fields.map(::digitsOf)
-                post {
-                    val same = password.size == LENGTH && password.contentEquals(repeated)
-                    if (same) keep(password, vault, open) else ui.toast(R.string.payment_fingerprint_mismatch)
-                    repeated.fill(0)
-                }
-            }
-            .create()
-        dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        open.close = dialog::dismiss
-        dialog.setOnDismissListener { open.close = null }
-        dialog.show()
     }
 
     private fun FeatureScope.keep(password: ByteArray, vault: PasswordVault, open: Open) = background {
@@ -183,20 +163,5 @@ object FingerprintPay : FeatureEntry {
             }
             password.fill(0)
         }
-    }
-
-    private fun passwordField(activity: Activity, hint: Int) = EditText(activity).apply {
-        this.hint = Strings.get(hint)
-        inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-        imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
-        filters = arrayOf(InputFilter.LengthFilter(LENGTH))
-        importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
-        isSaveEnabled = false
-    }
-
-    /** Takes them out of the field. */
-    private fun digitsOf(field: EditText): ByteArray {
-        val text = field.text
-        return ByteArray(text.length) { text[it].code.toByte() }.also { text.clear() }
     }
 }

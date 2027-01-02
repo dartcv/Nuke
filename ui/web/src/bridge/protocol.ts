@@ -37,7 +37,8 @@ export interface DialogContent {
   /** Rows are a label and a value. */
   sections: { title: string; rows: [string, string][] }[];
   note: string;
-  input: { hint: string; text: string; maxLength: number; lines: number; mayBeEmpty: boolean } | null;
+  /** A `pin` is exactly `maxLength` digits and is hidden at first. */
+  input: { hint: string; text: string; maxLength: number; lines: number; mayBeEmpty: boolean; pin: boolean } | null;
   /** Conversations to choose from, at least one and at most `limit`. */
   peers: { groups: boolean; official: boolean; limit: number; chosen: string[] } | null;
   buttons: { text: string; main: boolean }[];

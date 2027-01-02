@@ -8,12 +8,16 @@ import { kindsOf, PeerPicker } from "./PeerEditor";
 
 /** Whether something that the dialog asks for is missing. */
 export function isIncomplete({ limit, input, peers }: DialogContent, chosen: number[], typed: string, picked: string[]): boolean {
-  return (limit > 0 && chosen.length === 0) || (input !== null && !input.mayBeEmpty && !typed.trim()) || (peers !== null && (picked.length === 0 || picked.length > peers.limit));
+  const isUntyped = input !== null && (input.pin ? typed.length !== input.maxLength : !input.mayBeEmpty && !typed.trim());
+  return (limit > 0 && chosen.length === 0) || isUntyped || (peers !== null && (picked.length === 0 || picked.length > peers.limit));
 }
+
+/** What a PIN takes of `text`; some keyboards offer more than digits. */
+export const digitsOf = (text: string) => text.replace(/[^0-9]/g, "");
 
 /** The page as one dialog over WeChat. A feature says what is in it and gets the answer. */
 export function Question({ dialog }: { dialog: DialogContent }) {
-  const { store } = useApp();
+  const { store, t } = useApp();
   const { title, text, items, limit, sections, note, input, peers, buttons, progress } = dialog;
   const [chosen, setChosen] = useState<number[]>([]);
   const [typed, setTyped] = useState(input?.text ?? "");
@@ -25,6 +29,7 @@ export function Question({ dialog }: { dialog: DialogContent }) {
     run: () => store.answer({ button: i, chosen, typed, peers: peers ? picked.slice(0, peers.limit) : [] }),
   }));
   const field = input && { label: input.hint || title, placeholder: input.hint, value: typed, maxLength: input.maxLength, onChange: setTyped };
+  const pin = input?.pin && { inputMode: "numeric" as const, secret: t("web_show_password"), onChange: (now: string) => setTyped(digitsOf(now)) };
   return (
     // A tap beside it must not throw away what was typed.
     <Dialog title={title} onClose={store.close} actions={actions} keep={input !== null || peers !== null}>
@@ -32,7 +37,7 @@ export function Question({ dialog }: { dialog: DialogContent }) {
         <>
           {text && <p className="nk-say said">{text}</p>}
           {typeof progress === "number" && <Progress value={progress} />}
-          {field && (input.lines > 1 ? <TextArea {...field} rows={input.lines} /> : <TextField {...field} />)}
+          {field && (input.lines > 1 ? <TextArea {...field} rows={input.lines} /> : <TextField {...field} {...pin} />)}
           {items.length > 0 && (
             <Group lines={14}>
               {items.map((item, i) => {

@@ -155,7 +155,7 @@ Kotlin 推送的通知：`ui.back`、`ui.picturePicked`、`ui.filePicked`、`ui.
 
 ## 10. 开发与调试
 
-- 浏览器开发：`npm run dev`，使用 `src/mock/main.tsx` 模拟 Bridge，假数据也在其中，字符串来自三份 `strings.xml` 生成的 JSON（只用于开发）。查询参数 `samples` 加上模块自己没有的例子（每种选项、每种状态、失败记录和功能模板），`many` 加上约 200 个功能，`theme=dark`、`lang=en`、`empty`、`fail`、`damaged`、`standalone` 切换场景，`mode=welcome`（或 `welcomeOnly`）显示首次欢迎，`dialog=ask`（或 `input`、`forward`、`items`、`many`、`details`）显示第 11 节的对话框，`open=诊断|设备检测` 依次点击含有这些文字的按钮。
+- 浏览器开发：`npm run dev`，使用 `src/mock/main.tsx` 模拟 Bridge，假数据也在其中，字符串来自三份 `strings.xml` 生成的 JSON（只用于开发）。查询参数 `samples` 加上模块自己没有的例子（每种选项、每种状态、失败记录和功能模板），`many` 加上约 200 个功能，`theme=dark`、`lang=en`、`empty`、`fail`、`damaged`、`standalone` 切换场景，`mode=welcome`（或 `welcomeOnly`）显示首次欢迎，`dialog=ask`（或 `input`、`pin`、`forward`、`items`、`many`、`details`）显示第 11 节的对话框，`open=诊断|设备检测` 依次点击含有这些文字的按钮。
 - 设备调试：调试构建中用 `chrome://inspect` 连接微信内的 WebView。
 - 类型检查：`tsc --noEmit` 作为构建的一部分；Bridge 消息类型在 `src/bridge/protocol.ts` 中定义。
 
@@ -164,7 +164,7 @@ Kotlin 推送的通知：`ui.back`、`ui.picturePicked`、`ui.filePicked`、`ui.
 功能在微信里弹出的对话框（询问、单选、多选、输入文字、选择会话、带搜索的详情）、启动时的 Dex 查找进度和扫描结果，由同一个页面用 nukeui 的 `Dialog` 画出来，外观、主题、强调色和语言与配置界面一致。
 
 - 功能只描述内容：`ui.dialog { DialogContent(标题, 文字, 选项, 分组的详情, 输入框, 会话, 按钮, 进度条) }`（`:feature:api`），返回的 `OpenDialog` 可以改文字、改进度或关闭。
-- `input = TextInput(提示, 初始文字, 最大长度, 行数)` 加一个文本框，`peers = PeerChoice(是否含群聊, 数量上限, 已选, 是否含公众号)` 加分栏、可搜索的会话列表（与会话选项用的是同一个）。按钮的 `onTap` 里用 `typed` 和 `peers` 取得结果，会话是 ID；要的内容还没填好时主按钮不能点。有这两样时，点对话框外面不会关闭它。没有前台 Activity 时返回 `null`。`:feature` 不依赖 `:ui`，由 `:app` 的 `HostSurroundings` 接到 `UiEnvironment.show`。
+- `input = TextInput(提示, 初始文字, 最大长度, 行数)` 加一个文本框（`isPin` 表示固定位数的数字密码：默认显示为圆点，可以点按钮查看，输满之前主按钮不能点，对话框不能截屏，也不交给系统的自动填充），`peers = PeerChoice(是否含群聊, 数量上限, 已选, 是否含公众号)` 加分栏、可搜索的会话列表（与会话选项用的是同一个）。按钮的 `onTap` 里用 `typed` 和 `peers` 取得结果，会话是 ID；要的内容还没填好时主按钮不能点。有这两样时，点对话框外面不会关闭它。没有前台 Activity 时返回 `null`。`:feature` 不依赖 `:ui`，由 `:app` 的 `HostSurroundings` 接到 `UiEnvironment.show`。
 - 容器仍是当前 Activity 上的全屏 `Dialog` 加 WebView（`PageDialog`），窗口透明，由窗口压暗后面的微信。加载的是同一个 `index.html`，`<html>` 上多一个 `data-dialog`，页面背景因此透明。`ui.init` 返回 `mode = dialog` 和内容，页面除此之外只读取设置里的外观。
 - 用户的回答经 `ui.answer` 送回，返回键、点对话框外面和“取消”都算没有选择。一个对话框只有一个结果（`Question`）：回答、被用户关闭，或因为功能关闭、Activity 结束、页面出错而作废；作废时不通知功能。
 - 页面没起来之前看不到对话框，但它已经挡住了触摸，所以 8 秒内没有 `ui.init` 就关闭并写一条失败记录。没有退回系统对话框的做法。

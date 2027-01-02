@@ -6,7 +6,7 @@ import type { AppStatus, Capability, DialogContent, Diagnostics, Endpoints, Feat
 // A simulated module for `npm run dev`. The page looks as in WeChat after a scan that found everything. Query parameters: samples, which adds what the module
 // has no example of by itself (every kind of option, every state, failures, sets of features); many, for about 200 features; theme=dark, lang=en, empty, fail, damaged, standalone,
 // app=<state>, welcome, dev, alert, caution, and open=<text>|<text>…, which clicks the topmost button with each text in turn, or fills the field
-// <label>=<value>; accent=rrggbb, and picture with blur, dim, card and cardblur for the look; dialog=ask, input, forward, items, many or details for a dialog over WeChat.
+// <label>=<value>; accent=rrggbb, and picture with blur, dim, card and cardblur for the look; dialog=ask, input, pin, forward, items, many or details for a dialog over WeChat.
 const query = new URLSearchParams(location.search);
 const samples = query.has("samples");
 const listeners = new Map<string, (params: unknown) => void>();
@@ -223,8 +223,9 @@ const plain = { text: "", items: [], limit: 0, sections: [], note: "", input: nu
 const cancel = { text: "Cancel", main: false };
 const dialogs: Record<string, DialogContent> = {
   ask: { ...plain, title: "Confirm", text: "Save this picture?", buttons: [cancel, { text: "Save", main: true }] },
-  input: { ...plain, title: "Rename", text: "Only you see this name.", input: { hint: "Name", text: "Alice", maxLength: 20, lines: 1, mayBeEmpty: true }, buttons: [cancel, { text: "Save", main: true }] },
-  forward: { ...plain, title: "Forward to", input: { hint: "Leave a message", text: "", maxLength: 200, lines: 3, mayBeEmpty: true }, peers: { groups: true, official: false, limit: 9, chosen: [] }, buttons: [cancel, { text: "Send", main: true }] },
+  input: { ...plain, title: "Rename", text: "Only you see this name.", input: { hint: "Name", text: "Alice", maxLength: 20, lines: 1, mayBeEmpty: true, pin: false }, buttons: [cancel, { text: "Save", main: true }] },
+  forward: { ...plain, title: "Forward to", input: { hint: "Leave a message", text: "", maxLength: 200, lines: 3, mayBeEmpty: true, pin: false }, peers: { groups: true, official: false, limit: 9, chosen: [] }, buttons: [cancel, { text: "Send", main: true }] },
+  pin: { ...plain, title: "Password", text: "Check it before you save it.", input: { hint: "6 digits", text: "", maxLength: 6, lines: 1, mayBeEmpty: false, pin: true }, buttons: [cancel, { text: "Save", main: true }] },
   items: { ...plain, title: "Result", items: ["Rock", "Scissors", "Paper", "Random"], buttons: [cancel] },
   many: { ...plain, title: "Forward to", text: "Choose at most 2", items: [...peers.map((p) => p.name), ...Array.from({ length: 12 }, (_, i) => `Friend ${i}`)], limit: 2, buttons: [cancel, { text: "Forward", main: true }] },
   details: { ...plain, title: "Message details", note: "Tap a value to copy it", buttons: [cancel, { text: "Save", main: false }, { text: "Copy all", main: true }], sections: [

@@ -72,6 +72,7 @@
     <string name="web_copy">复制</string>
     <string name="web_copied">已复制</string>
     <string name="web_copy_failed">复制失败，请长按文本手动复制</string>
+    <string name="web_show_password">显示密码</string>
     <string name="web_save_failed">没有保存，已恢复原来的值</string>
     <string name="web_action_failed">操作没有完成</string>
     <string name="web_action_run">执行</string>
@@ -979,10 +980,8 @@
     <string name="option_calls_no_ringtone_except_desc">来电和去电都适用</string>
     <string name="payment_red_packet_details_count">已领%1$d/%2$d个</string>
     <string name="payment_red_packet_details_amount">，%1$s/%2$s元，剩余%3$s元</string>
-    <string name="payment_fingerprint_warning">密码会加密保存，不会离开这部手机。多次输错会被微信暂时禁止支付，请仔细核对。</string>
+    <string name="payment_fingerprint_warning">密码会加密保存，不会离开这部手机。多次输错会被微信暂时禁止支付，请核对后再确定。</string>
     <string name="payment_fingerprint_enter">6位支付密码</string>
-    <string name="payment_fingerprint_repeat">再输入一次</string>
-    <string name="payment_fingerprint_mismatch">两次输入的6位数字不一致</string>
     <string name="payment_fingerprint_keep">验证指纹以保存支付密码</string>
     <string name="payment_fingerprint_pay">验证指纹以付款</string>
     <string name="payment_fingerprint_kept">支付密码已保存</string>

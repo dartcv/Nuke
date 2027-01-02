@@ -37,20 +37,29 @@ interface FieldProps {
   inputMode?: InputHTMLAttributes<HTMLInputElement>["inputMode"];
   /** Shows a button that empties the field, with this name. */
   clear?: string;
+  /** Hides what is typed, until a tap on a button with this name shows it. */
+  secret?: string;
 }
 
-export function TextField({ label, value, onChange, placeholder, icon, wrong, maxLength, inputMode, clear }: FieldProps) {
+export function TextField({ label, value, onChange, placeholder, icon, wrong, maxLength, inputMode, clear, secret }: FieldProps) {
   const input = useRef<HTMLInputElement>(null);
+  const [isSeen, setSeen] = useState(false);
   return (
     <div className="nk-field" data-wrong={wrong || undefined}>
       {icon && <Icon name={icon} size={18} />}
       <input
-        ref={input} aria-label={label} aria-invalid={wrong || undefined} value={value} placeholder={placeholder} maxLength={maxLength} inputMode={inputMode}
+        ref={input} type={secret && !isSeen ? "password" : "text"}
+        aria-label={label} aria-invalid={wrong || undefined} value={value} placeholder={placeholder} maxLength={maxLength} inputMode={inputMode}
         autoComplete="off" spellCheck={false} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
       />
       {clear && value && (
         <button type="button" className="nk-clear" data-press aria-label={clear} onClick={() => { onChange(""); input.current?.focus(); }}>
           <Icon name="close" size={18} />
+        </button>
+      )}
+      {secret && (
+        <button type="button" className="nk-clear" data-press aria-label={secret} aria-pressed={isSeen} onClick={() => { setSeen(!isSeen); input.current?.focus(); }}>
+          <Icon name={isSeen ? "eyeSlash" : "eye"} size={18} />
         </button>
       )}
     </div>
