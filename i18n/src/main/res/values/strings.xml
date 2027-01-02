@@ -429,7 +429,7 @@
     <string name="feature_chat_rotate_avatars_title">Turning avatars</string>
     <string name="feature_chat_rotate_avatars_desc">The avatars in a chat keep turning</string>
     <string name="feature_chat_message_details_title">Message time and details</string>
-    <string name="feature_chat_message_details_desc">Shows the exact time above the messages and adds Details to their long-press menu</string>
+    <string name="feature_chat_message_details_desc">Shows the exact time of each message over the avatar and adds Details to its long-press menu</string>
     <string name="feature_chat_swipe_actions_title">Swipe a message</string>
     <string name="feature_chat_swipe_actions_desc">Quote or copy a message by swiping it to a side</string>
     <string name="feature_chat_member_roles_title">Mark owner and admins</string>
@@ -474,7 +474,13 @@
     <string name="feature_chat_rainbow_text_desc">The text of messages in all colors; only you see it</string>
     <string name="option_chat_rotate_avatars_turn_ms_title">Time for one turn (ms)</string>
     <string name="option_chat_rotate_avatars_turn_ms_desc">From 200 to 60000</string>
-    <string name="option_chat_message_details_format_title">Time format</string>
+    <string name="option_chat_message_details_on_avatar_title">Time over the avatar</string>
+    <string name="option_chat_message_details_on_avatar_desc">The times that WeChat shows stay as they are</string>
+    <string name="option_chat_message_details_avatar_format_title">Time format over the avatar</string>
+    <string name="option_chat_message_details_avatar_format_desc">Empty or not valid: HH:mm:ss. Long ones are written smaller, and cut off if they still do not fit</string>
+    <string name="option_chat_message_details_above_message_title">Time above the message</string>
+    <string name="option_chat_message_details_above_message_desc">Replaces the times that WeChat shows there. The three options below are for this one only</string>
+    <string name="option_chat_message_details_format_title">Time format above the message</string>
     <string name="option_chat_message_details_format_desc">Empty or not valid: yyyy-MM-dd HH:mm:ss</string>
     <string name="option_chat_message_details_every_message_title">On every message</string>
     <string name="option_chat_message_details_every_message_desc">Otherwise only where WeChat shows a time</string>

@@ -17,7 +17,7 @@ object HideAvatars : FeatureEntry {
     val friends = boolOption(default = true)
     val groups = boolOption()
 
-    override fun FeatureScope.install() = watchRows { row ->
+    override fun FeatureScope.install() = watchRows(LAYOUT_PRIORITY) { row ->
         val hides = if (row.message.isOwn) own else if (row.message.isInGroup) groups else friends
         // WeChat shows it again itself with the next message in this row.
         if (config[hides]) row.avatarFrame?.visibility = View.GONE

@@ -18,7 +18,7 @@
 | 渲染Markdown | 消息里的粗体、标题、列表、代码和链接按格式显示，只影响本机 | `chat.markdown` | — | chat/markdown-rendering |
 | 显示群主和管理员 | 在群聊里给他们的昵称前加上标签，需要群设置里开启“显示群成员昵称” | `chat.member_roles` | — | chat/display-group-member-roles |
 | 合并连续消息 | 同一个人连续发的消息靠在一起，只在第一条旁显示头像和昵称 | `chat.merge_rows` | — | chat/merge-messages-into-groups |
-| 消息时间与详情 | 在消息上方显示精确时间，长按菜单里多一项“详情” | `chat.message_details` | chat/DisplayMessageDetails | chat/display-message-details, chat/message-time-enhancements |
+| 消息时间与详情 | 在头像上显示每条消息的精确时间，长按菜单里多一项“详情” | `chat.message_details` | chat/DisplayMessageDetails | chat/display-message-details, chat/message-time-enhancements |
 | 禁用聊天背景压暗 | 深色模式下聊天背景图保持原来的亮度 | `chat.no_background_dim` | — | beautify/disable-chat-background-dimming |
 | 不折叠消息 | 微信把刷屏或重复的长消息折叠成两行时，直接显示全文 | `chat.no_folding` | — | chat/disable-message-collapsing |
 | 禁用拍一拍 | 双击头像不会再拍对方，别人仍然可以拍你 | `chat.no_pat` | — | chat/disable-pat |

@@ -428,7 +428,7 @@
     <string name="feature_chat_rotate_avatars_title">旋轉頭像</string>
     <string name="feature_chat_rotate_avatars_desc">聊天裡的頭像會一直轉動</string>
     <string name="feature_chat_message_details_title">訊息時間與詳情</string>
-    <string name="feature_chat_message_details_desc">在訊息上方顯示精確時間，長按選單裡多一項「詳情」</string>
+    <string name="feature_chat_message_details_desc">在頭像上顯示每則訊息的精確時間，長按選單裡多一項「詳情」</string>
     <string name="feature_chat_swipe_actions_title">滑動訊息快速操作</string>
     <string name="feature_chat_swipe_actions_desc">向左或向右滑動一則訊息就能引用或複製</string>
     <string name="feature_chat_member_roles_title">顯示群主和管理員</string>
@@ -473,7 +473,13 @@
     <string name="feature_chat_rainbow_text_desc">訊息文字顯示為彩虹漸層色，只有你自己看得到</string>
     <string name="option_chat_rotate_avatars_turn_ms_title">轉一圈的時間（毫秒）</string>
     <string name="option_chat_rotate_avatars_turn_ms_desc">200到60000</string>
-    <string name="option_chat_message_details_format_title">時間格式</string>
+    <string name="option_chat_message_details_on_avatar_title">在頭像上顯示時間</string>
+    <string name="option_chat_message_details_on_avatar_desc">微信自己顯示的時間不受影響</string>
+    <string name="option_chat_message_details_avatar_format_title">頭像上的時間格式</string>
+    <string name="option_chat_message_details_avatar_format_desc">留空或寫錯時用HH:mm:ss，太長時字會變小，還放不下就會被截斷</string>
+    <string name="option_chat_message_details_above_message_title">在訊息上方顯示時間</string>
+    <string name="option_chat_message_details_above_message_desc">會取代微信在那裡顯示的時間，下面三項只對它生效</string>
+    <string name="option_chat_message_details_format_title">訊息上方的時間格式</string>
     <string name="option_chat_message_details_format_desc">留空或寫錯時用yyyy-MM-dd HH:mm:ss</string>
     <string name="option_chat_message_details_every_message_title">每則訊息都顯示</string>
     <string name="option_chat_message_details_every_message_desc">關閉後只在微信原本顯示時間的地方顯示</string>

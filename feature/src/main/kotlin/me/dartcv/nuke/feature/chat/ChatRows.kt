@@ -1,6 +1,7 @@
 package me.dartcv.nuke.feature.chat
 
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import me.dartcv.nuke.feature.api.FeatureScope
 import me.dartcv.nuke.feature.api.after
@@ -8,6 +9,7 @@ import me.dartcv.nuke.feature.common.onCloseUi
 import me.dartcv.nuke.host.reflect.Members
 import me.dartcv.nuke.host.service.StoredMessage
 import me.dartcv.nuke.query.defs.ChatScreenQueries
+import me.dartcv.nuke.runtime.hook.HookService
 import me.dartcv.nuke.runtime.hook.Outcome
 import java.lang.reflect.Field
 import java.util.WeakHashMap
@@ -20,6 +22,9 @@ internal class ChatRow(val view: View, val message: StoredMessage, private val b
 
     /** The place of the avatar, which WeChat shows or hides with it. */
     val avatarFrame: View? get() = viewNamed("avatarMask") ?: avatar
+
+    /** Whether the avatar is to be seen; WeChat hides it or the frame. */
+    val showsAvatar: Boolean get() = avatar?.visibility == View.VISIBLE && avatarFrame?.visibility == View.VISIBLE
 
     /** Above the message: the time, where WeChat shows one. */
     val time: TextView? get() = viewNamed("timeTV") as TextView?
@@ -47,10 +52,10 @@ internal class ChatRow(val view: View, val message: StoredMessage, private val b
  * messages. Also does what [refillRowsOnChange] does.
  * Needs BindRow, RowMessage, ListAdapter and Talker of [ChatScreenQueries].
  */
-internal fun FeatureScope.watchRows(bound: (ChatRow) -> Unit) {
+internal fun FeatureScope.watchRows(priority: Int = HookService.DEFAULT_PRIORITY, bound: (ChatRow) -> Unit) {
     val message = queries.field(ChatScreenQueries.RowMessage)
     val parts = WeakHashMap<Class<*>, Field>()
-    after(ChatScreenQueries.BindRow) {
+    after(ChatScreenQueries.BindRow, priority = priority) {
         if (outcome !is Outcome.Returned) return@after
         val holder = args[0] ?: return@after
         val shown = args[1] ?: return@after
@@ -58,6 +63,30 @@ internal fun FeatureScope.watchRows(bound: (ChatRow) -> Unit) {
         bound(ChatRow(Members.fieldOrNull(holder, "itemView") as View, StoredMessage(checkNotNull(message.get(part))), receiver, args[2] as Int))
     }
     refillRowsOnChange()
+}
+
+/** For [watchRows], of who decides what a row shows at all: comes before others write into the row, as the lowest is the first after a call. */
+internal const val LAYOUT_PRIORITY = HookService.DEFAULT_PRIORITY - 1
+
+/**
+ * Main thread. What a feature adds to the empty space at the top of rows, or takes from it with less than 0, until it ends. Each feature
+ * takes back only its own part, so that several can do this to one row.
+ */
+internal class TopSpace(scope: FeatureScope) {
+    private val parts = WeakHashMap<View, Int>()
+
+    init {
+        scope.onCloseUi { for (row in parts.keys.toList()) set(row, 0) }
+    }
+
+    operator fun set(row: View, px: Int) {
+        val change = px - (parts[row] ?: 0)
+        if (change == 0) return
+        if (px == 0) parts.remove(row) else parts[row] = px
+        row.setPadding(row.paddingLeft, row.paddingTop + change, row.paddingRight, row.paddingBottom)
+        // Added space is there to be drawn into.
+        (row as? ViewGroup)?.clipToPadding = px <= 0
+    }
 }
 
 /** Fills the rows of the chat on the screen anew when this begins, when an option changes and when the feature ends. Needs ListAdapter and Talker. */
