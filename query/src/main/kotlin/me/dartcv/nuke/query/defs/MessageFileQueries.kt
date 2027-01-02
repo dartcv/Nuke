@@ -68,22 +68,17 @@ object MessageFileQueries {
         }
     })
 
-    /** Reads the picture of a sticker, whose file is encrypted. Anchored on what it logs without one. */
-    object StickerBytes : MethodQuery(version = 1, {
+    /**
+     * The path of a copy of a sticker that everybody can read, as its own file is encrypted. WeChat makes the copy when there is none yet;
+     * when it cannot, there is only the path. Anchored on what it logs. WeChat's decoder itself refused the sticker on a phone with a hot
+     * patch, so its parameters are nothing to rely on.
+     */
+    object StickerPath : MethodQuery(version = 1, {
         matcher {
-            returnType = "byte[]"
-            usingStrings("decodeEmojiData failed. emoji is null.")
-        }
-    })
-
-    /** Gives the object that does so. */
-    @DependsOn(StickerBytes::class)
-    object Stickers : MethodQuery(version = 1, { context ->
-        matcher {
-            declaredClass = context.ownerOf(StickerBytes)
-            modifiers = Modifier.STATIC
-            returnType = context.ownerOf(StickerBytes)
+            declaredClass = "com.tencent.mm.storage.emotion.EmojiInfo"
+            returnType = "java.lang.String"
             paramCount = 0
+            usingStrings("getDecryptPath decrypt %s")
         }
     })
 

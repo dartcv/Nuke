@@ -28,7 +28,7 @@ import java.io.File
         MessageMenuQueries.Create::class, MessageMenuQueries.Select::class, MessageMenuQueries.TagMessage::class,
         MessageFileQueries.Open::class, MessageFileQueries.Key::class, MessageFileQueries.Path::class,
         MessageFileQueries.PicturePath::class, MessageFileQueries.Pictures::class,
-        MessageFileQueries.Sticker::class, MessageFileQueries.StickerBytes::class, MessageFileQueries.Stickers::class,
+        MessageFileQueries.Sticker::class, MessageFileQueries.StickerPath::class,
         MessageFileQueries.ToGif::class, MessageFileQueries.ToPicture::class,
     ],
     capabilities = [SendMessage::class],

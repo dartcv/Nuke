@@ -38,6 +38,12 @@ class MessageFilesTest {
         assertEquals("webp", find(StoredMessage.STICKER, path = "y")?.type?.extension)
     }
 
+    @Test fun aStickerNeedsACopyThatCanBeRead() {
+        assertNull("WeChat tells where it would be", find(StoredMessage.STICKER))
+        given("STICKER/x", "GIF89a...")
+        assertEquals("GIF89a...", files.ofSticker(FakeFiles.Sticker("STICKER/x"))?.content())
+    }
+
     @Test fun halfAVideoIsNone() {
         given("VIDEO/x", "12345")
         val video = "<msg><videomsg length=\"%d\"/></msg>"

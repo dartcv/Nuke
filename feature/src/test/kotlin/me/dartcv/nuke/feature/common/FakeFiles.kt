@@ -25,10 +25,9 @@ internal object FakeFiles {
         fun path(message: TableMessage): String? = "PICTURE/${message.field_imgPath}"
     }
 
-    class Sticker(val path: String)
-
-    class Stickers {
-        fun bytes(sticker: Sticker): ByteArray? = all[sticker.path]
+    class Sticker(private val path: String) {
+        /** WeChat gives it without a file too. */
+        fun readable(): String? = path
     }
 
     /** The files, by their paths. */
@@ -39,7 +38,7 @@ internal object FakeFiles {
     @JvmStatic fun open(path: String): InputStream = all[path]?.inputStream() ?: throw FileNotFoundException(path)
     @JvmStatic fun pictures() = Pictures()
     @JvmStatic fun sticker(message: TableMessage) = Sticker("STICKER/${message.field_imgPath}")
-    @JvmStatic fun stickers() = Stickers()
+
     @JvmStatic fun toGif(bytes: ByteArray): ByteArray = "GIF89a".toByteArray() + bytes
     @JvmStatic fun toPicture(bytes: ByteArray, a: Int, b: Int): ByteArray = "\u0089PNG\r\n\u001a\n".toByteArray(Charsets.ISO_8859_1) + bytes
 
@@ -51,8 +50,7 @@ internal object FakeFiles {
         MessageFileQueries.PicturePath to method(Pictures::class.java, "path"),
         MessageFileQueries.Pictures to method(javaClass, "pictures"),
         MessageFileQueries.Sticker to method(javaClass, "sticker"),
-        MessageFileQueries.StickerBytes to method(Stickers::class.java, "bytes"),
-        MessageFileQueries.Stickers to method(javaClass, "stickers"),
+        MessageFileQueries.StickerPath to method(Sticker::class.java, "readable"),
         MessageFileQueries.ToGif to method(javaClass, "toGif"),
         MessageFileQueries.ToPicture to method(javaClass, "toPicture"),
     )

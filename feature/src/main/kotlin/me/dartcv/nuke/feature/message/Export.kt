@@ -46,7 +46,7 @@ import java.util.zip.ZipOutputStream
         MessageQueries.ByServerId::class,
         MessageFileQueries.Open::class, MessageFileQueries.Key::class, MessageFileQueries.Path::class,
         MessageFileQueries.PicturePath::class, MessageFileQueries.Pictures::class,
-        MessageFileQueries.Sticker::class, MessageFileQueries.StickerBytes::class, MessageFileQueries.Stickers::class,
+        MessageFileQueries.Sticker::class, MessageFileQueries.StickerPath::class,
         MessageFileQueries.ToGif::class, MessageFileQueries.ToPicture::class,
     ],
     capabilities = [ListMessages::class, ListFriends::class, ListGroups::class, ListGroupMembers::class],

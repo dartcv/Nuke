@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import java.io.IOException
 import java.lang.ref.WeakReference
 import java.lang.reflect.Field
 import java.lang.reflect.Modifier
@@ -17,7 +18,7 @@ import me.dartcv.nuke.feature.api.FeatureScope
 import me.dartcv.nuke.feature.api.after
 import me.dartcv.nuke.feature.common.tree
 import me.dartcv.nuke.feature.common.saveFile
-import me.dartcv.nuke.feature.common.mediaTypeOf
+import me.dartcv.nuke.feature.common.MessageFiles
 import me.dartcv.nuke.host.reflect.Members
 import me.dartcv.nuke.i18n.R
 import me.dartcv.nuke.i18n.Strings
@@ -35,7 +36,7 @@ import me.dartcv.nuke.runtime.annotation.Requires
 @Requires(
     queries = [
         StickerManagerQueries.Page::class, StickerManagerQueries.InitView::class,
-        MessageFileQueries.StickerBytes::class, MessageFileQueries.Stickers::class, MessageFileQueries.ToGif::class,
+        MessageFileQueries.Open::class, MessageFileQueries.StickerPath::class, MessageFileQueries.ToGif::class,
     ],
 )
 object StickerManager : FeatureEntry {
@@ -140,23 +141,14 @@ object StickerManager : FeatureEntry {
     }
 
     private fun FeatureScope.exportStickers(activity: Activity, selected: List<Pair<String, Any>>) {
-        val reader = runCatching { Members.invoke(queries.method(MessageFileQueries.Stickers), null) }.getOrNull()
-        val bytesOf = queries.method(MessageFileQueries.StickerBytes)
-        val toGif = queries.method(MessageFileQueries.ToGif)
+        val files = MessageFiles(this)
         val base = System.currentTimeMillis().toString()
-        var saved = 0
-        selected.forEachIndexed { index, (_, info) ->
-            val bytes = runCatching {
-                val encrypted = Members.invoke(bytesOf, reader, info) as? ByteArray ?: return@runCatching null
-                if (encrypted.size >= 4 && encrypted.decodeToString(0, 4, throwOnInvalidSequence = false) == "wxgf") {
-                    Members.invoke(toGif, null, encrypted) as? ByteArray
-                } else encrypted
-            }.getOrNull() ?: return@forEachIndexed
-            val type = mediaTypeOf(bytes) ?: me.dartcv.nuke.feature.common.MediaType("image/gif", "gif")
-            val result = runCatching {
-                activity.saveFile("sticker_${base}_${index + 1}.${type.extension}", type.mime) { out -> out.write(bytes) }
-            }.getOrNull()
-            if (result != null) saved++
+        val saved = selected.withIndex().count { (index, sticker) ->
+            try {
+                files.ofSticker(sticker.second)?.use { activity.saveFile("sticker_${base}_${index + 1}.${it.type.extension}", it.type.mime, it::copyTo) } != null
+            } catch (_: IOException) {
+                false
+            }
         }
         post { ui.toast(Strings.get(R.string.feature_media_sticker_manager_exported, saved)) }
     }

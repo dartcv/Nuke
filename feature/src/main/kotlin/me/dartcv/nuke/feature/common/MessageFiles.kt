@@ -4,7 +4,7 @@ import me.dartcv.nuke.feature.api.FeatureScope
 import me.dartcv.nuke.host.reflect.Members
 import me.dartcv.nuke.host.service.StoredMessage
 import me.dartcv.nuke.query.defs.MessageFileQueries
-import java.io.ByteArrayInputStream
+
 import java.io.Closeable
 import java.io.File
 import java.io.FileNotFoundException
@@ -52,7 +52,7 @@ internal class MessageFiles(scope: FeatureScope) {
     fun of(message: StoredMessage): MessageFile? = try {
         when {
             message.type == StoredMessage.PICTURE -> open(picturePath(message))?.let { picture(it, moves = false) }
-            message.type == StoredMessage.STICKER -> sticker(message)?.let { picture(it, moves = true) }
+            message.type == StoredMessage.STICKER -> Members.invoke(queries.method(MessageFileQueries.Sticker), null, message.message)?.let(::ofSticker)
             message.type == StoredMessage.VOICE -> open(path(message, "AUDIO", message.mediaPath))?.let { MessageFile("", mediaTypeOf(it.peek()) ?: SILK, it, 0) }
             message.type == StoredMessage.VIDEO -> open(path(message, "VIDEO", message.mediaPath))?.let {
                 MessageFile("", mediaTypeOf(it.peek()) ?: UNKNOWN, it, message.xml?.at("videomsg")?.getAttribute("length")?.toLongOrNull() ?: 0)
@@ -64,6 +64,13 @@ internal class MessageFiles(scope: FeatureScope) {
             }
             else -> null
         }
+    } catch (_: IOException) {
+        null
+    }
+
+    /** The same for one of WeChat's own objects for stickers. Needs Open, StickerPath and ToGif alone. */
+    fun ofSticker(sticker: Any): MessageFile? = try {
+        open(Members.invoke(queries.method(MessageFileQueries.StickerPath), sticker) as String?)?.let { picture(it, moves = true) }
     } catch (_: IOException) {
         null
     }
@@ -88,11 +95,6 @@ internal class MessageFiles(scope: FeatureScope) {
     fun open(path: String?): InputStream? =
         if (path.isNullOrEmpty()) null else (Members.invoke(queries.method(MessageFileQueries.Open), null, path) as InputStream?)?.buffered()
 
-    private fun sticker(message: StoredMessage): InputStream? {
-        val sticker = Members.invoke(queries.method(MessageFileQueries.Sticker), null, message.message) ?: return null
-        val reader = Members.invoke(queries.method(MessageFileQueries.Stickers), null)
-        return (Members.invoke(queries.method(MessageFileQueries.StickerBytes), reader, sticker) as ByteArray?)?.let(::ByteArrayInputStream)
-    }
 
     /** Pictures of WeChat's own format become those that others can read. Needs ToPicture, and ToGif for one that [moves]. */
     fun picture(source: InputStream, moves: Boolean): MessageFile {
