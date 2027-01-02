@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Shader
+import android.graphics.drawable.Drawable
 import me.dartcv.nuke.feature.api.DialogButton
 import me.dartcv.nuke.feature.api.DialogContent
 import me.dartcv.nuke.feature.api.FeatureEntry
@@ -26,7 +27,7 @@ import java.io.File
 
 /** Friends and groups get pictures that the user chose for them, on this phone alone. */
 @Feature(id = "contacts.local_avatars", category = Category.CONTACTS, hotToggle = true)
-@Requires(queries = [AvatarQueries.Draw::class, AvatarQueries.Put::class])
+@Requires(queries = [AvatarQueries.Draw::class, AvatarQueries.Put::class, AvatarQueries.DrawLoaded::class, AvatarQueries.LoadedId::class])
 object LocalAvatars : FeatureEntry {
     /** What [give] hands out; those who have a picture keep theirs when it changes. */
     val picture = fileOption(side = 400)
@@ -47,8 +48,11 @@ object LocalAvatars : FeatureEntry {
         val ready = object : LinkedHashMap<Pair<String, Float>, Bitmap?>(16, 0.75f, true) {
             override fun removeEldestEntry(eldest: Map.Entry<Pair<String, Float>, Bitmap?>) = size > KEPT
         }
-        val corner = cornerField()
+        val corner = cornerField(AvatarQueries.Draw)
         val idField = generateSequence<Class<*>>(corner.declaringClass) { it.superclass }.firstNotNullOf { type -> type.instanceFields { it == String::class.java }.singleOrNull() }
+        val loadedCorner = cornerField(AvatarQueries.DrawLoaded)
+        val loadedId = queries.field(AvatarQueries.LoadedId)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         val drawAgain = drawAgain()
 
         fun changeFiles(change: () -> Unit) = background {
@@ -62,11 +66,17 @@ object LocalAvatars : FeatureEntry {
         }
         changeFiles { }
 
+        fun chosen(id: Any?, part: Float): Bitmap? =
+            if (id !is String || id !in ids) null else ready.getOrPut(id to part) { round(File(files, id), part) }
+
         before(AvatarQueries.Put) {
-            val id = idField.get(receiver) as String? ?: return@before
-            if (id !in ids) return@before
-            val part = corner.getFloat(receiver)
-            args[1] = ready.getOrPut(id to part) { round(File(files, id), part) } ?: return@before
+            args[1] = chosen(idField.get(receiver), corner.getFloat(receiver)) ?: return@before
+        }
+        // This one finds or loads its picture and draws it in the same call, so all of it is left out.
+        before(AvatarQueries.DrawLoaded) {
+            val picture = chosen(loadedId.get(receiver), loadedCorner.getFloat(receiver)) ?: return@before
+            (args[0] as Canvas).drawBitmap(picture, null, (receiver as Drawable).bounds, paint)
+            returnEarly(null)
         }
         onTap(give) {
             val source = config[picture]

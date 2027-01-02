@@ -6,12 +6,12 @@ import me.dartcv.nuke.feature.api.FeatureScope
 import me.dartcv.nuke.feature.common.instanceFields
 import me.dartcv.nuke.feature.common.onCloseUi
 import me.dartcv.nuke.feature.common.tree
-import me.dartcv.nuke.query.defs.AvatarQueries
+import me.dartcv.nuke.query.SingleMethodQuery
 import java.lang.reflect.Field
 import java.util.WeakHashMap
 
-/** The radius of the corners as a part of the side, in what WeChat draws a picture with. Needs [AvatarQueries.Draw]. */
-internal fun FeatureScope.cornerField(): Field = queries.method(AvatarQueries.Draw).declaringClass.instanceFields { it == Float::class.javaPrimitiveType }.single()
+/** The radius of the corners as a part of the side, in the drawable that [draw] belongs to: one of WeChat's two for avatars. */
+internal fun FeatureScope.cornerField(draw: SingleMethodQuery): Field = queries.method(draw).declaringClass.instanceFields { it == Float::class.javaPrimitiveType }.single()
 
 /**
  * Main thread. Has each page of WeChat draw all of its views again: when the user first sees it from now on, when the feature

@@ -1,6 +1,7 @@
 package me.dartcv.nuke.query.defs
 
 import me.dartcv.nuke.runtime.annotation.DependsOn
+import me.dartcv.nuke.query.FieldQuery
 import me.dartcv.nuke.query.HostClass
 import me.dartcv.nuke.query.MethodQuery
 import me.dartcv.nuke.runtime.annotation.QueryGroup
@@ -30,6 +31,16 @@ object AvatarQueries {
             paramTypes("android.graphics.Canvas")
             declaredClass { superClass("android.graphics.drawable.BitmapDrawable") }
             usingStrings("small_")
+        }
+    })
+
+    /** Whom that one shows. It has the group where the person was met too, but only hands that to its loader. */
+    @DependsOn(DrawLoaded::class)
+    object LoadedId : FieldQuery(version = 1, { context ->
+        matcher {
+            declaredClass = context.ownerOf(DrawLoaded)
+            type = "java.lang.String"
+            addReadMethod { descriptor = context.descriptor(DrawLoaded) }
         }
     })
 
