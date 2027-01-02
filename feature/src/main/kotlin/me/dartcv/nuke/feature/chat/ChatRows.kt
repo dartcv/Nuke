@@ -65,8 +65,13 @@ internal fun FeatureScope.watchRows(priority: Int = HookService.DEFAULT_PRIORITY
     refillRowsOnChange()
 }
 
-/** For [watchRows], of who decides what a row shows at all: comes before others write into the row, as the lowest is the first after a call. */
+// For watchRows. After a call, the lowest priority is the first.
+
+/** Who decides what a row shows at all does so before others write into it. */
 internal const val LAYOUT_PRIORITY = HookService.DEFAULT_PRIORITY - 1
+
+/** Who adds to a text that others may have written. */
+internal const val ADDITION_PRIORITY = HookService.DEFAULT_PRIORITY + 1
 
 /**
  * Main thread. What a feature adds to the empty space at the top of rows, or takes from it with less than 0, until it ends. Each feature

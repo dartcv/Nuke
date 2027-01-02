@@ -24,6 +24,7 @@ import me.dartcv.nuke.feature.api.stringOption
 import me.dartcv.nuke.feature.common.accountNow
 import me.dartcv.nuke.feature.common.dateText
 import me.dartcv.nuke.feature.common.fetchText
+import me.dartcv.nuke.feature.common.isUncertain
 import me.dartcv.nuke.feature.common.shown
 import me.dartcv.nuke.host.reflect.Members
 import me.dartcv.nuke.i18n.R
@@ -70,34 +71,14 @@ object ReadReceipts : FeatureEntry {
             if (text.isBlank()) return@onHold ui.toast(R.string.feature_chat_read_receipts_empty)
             val created = System.currentTimeMillis()
             background {
-                val wxId = accountNow() ?: run { post { ui.toast(R.string.feature_chat_read_receipts_no_account) }; return@background }
-                val id = receiptId(wxId, text, created)
-                val registered = runCatching {
-                    fetchText(
-                        "$endpoint/register", 4_096, 10_000,
-                        body = JSONObject().put("wxId", wxId).put("content", text).put("createTime", created).toString(),
-                    )
-                }.isSuccess
-                if (!registered) {
-                    post { ui.toast(R.string.feature_chat_read_receipts_register_failed) }
-                    return@background
-                }
-                val xml = receiptXml(text, "$endpoint/pixel?wxId=${encode(wxId)}&amp;id=$id")
-                val sent = caps.newCall(SendApp, SendApp.Request(peer, xml)).execute()
-                if (sent !is CapResult.Ok) {
-                    post { ui.toast(R.string.feature_chat_read_receipts_send_failed) }
-                    return@background
-                }
-                val record = ReceiptRecord(id, wxId, endpoint, created)
-                records[id] = record
-                saveRecords()
+                val told = send(endpoint, peer, text, created)
                 post {
-                    if (bar.isShown && written(bar) == text) Members.invoke(queries.method(ChatInputQueries.SetText), bar, "")
-                    ui.toast(R.string.feature_chat_read_receipts_sent)
+                    if (told == R.string.feature_chat_read_receipts_sent && bar.isShown && written(bar) == text) Members.invoke(queries.method(ChatInputQueries.SetText), bar, "")
+                    ui.toast(told)
                 }
             }
         }
-        watchRows { row ->
+        watchRows(ADDITION_PRIORITY) { row ->
             val match = pixelRegex.find(row.message.content) ?: return@watchRows
             val id = match.groupValues[2]
             val record = records[id] ?: return@watchRows
@@ -111,6 +92,23 @@ object ReadReceipts : FeatureEntry {
         }
         tick()
         onClose { active.clear() }
+    }
+
+    /** Registers the message and sends it; what became of that, as a string for the user. Waits for both servers. */
+    internal fun FeatureScope.send(endpoint: String, peer: Peer, text: String, created: Long): Int {
+        val wxId = accountNow() ?: return R.string.feature_chat_read_receipts_no_account
+        val id = receiptId(wxId, text, created)
+        val registration = JSONObject().put("wxId", wxId).put("content", text).put("createTime", created)
+        if (runCatching { fetchText("$endpoint/register", 4_096, 10_000, body = registration.toString()) }.isFailure) {
+            return R.string.feature_chat_read_receipts_register_failed
+        }
+        val xml = receiptXml(text, "$endpoint/pixel?wxId=${encode(wxId)}&amp;id=$id")
+        val sent = caps.newCall(SendApp, SendApp.Request(peer, xml)).execute()
+        if (sent is CapResult.Err && !sent.error.isUncertain) return R.string.feature_chat_read_receipts_send_failed
+        // Without an answer, too: WeChat may send the message later.
+        records[id] = ReceiptRecord(id, wxId, endpoint, created)
+        saveRecords()
+        return if (sent is CapResult.Ok) R.string.feature_chat_read_receipts_sent else R.string.feature_chat_read_receipts_send_failed
     }
 
     private fun FeatureScope.written(bar: View): String =

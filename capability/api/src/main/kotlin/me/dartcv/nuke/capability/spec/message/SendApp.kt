@@ -9,8 +9,8 @@ import me.dartcv.nuke.capability.Size
 import me.dartcv.nuke.capability.model.Peer
 
 /**
- * Sends a message in WeChat's app message format, whose XML the caller writes. WeChat stores it at once and sends it as it does
- * its own app messages. A message that WeChat cannot read is refused before it is stored.
+ * Sends a message in WeChat's app message format, whose XML the caller writes. WeChat stores and sends it as it does its own app
+ * messages. A message that WeChat cannot read is refused before it is stored.
  */
 @CapabilitySpec(
     id = "message.send_app", risk = Risk.WRITE, timeoutMs = 30_000,

@@ -40,6 +40,22 @@ class ChatRowsTest {
         assertNull(row.time)
     }
 
+    @Test fun whoAddsToARowComesAfterWhoWritesIntoIt() {
+        val order = ArrayList<String>()
+        // However they were turned on.
+        for (turn in listOf(listOf(3, 2, 1), listOf(1, 2, 3), listOf(2, 3, 1))) {
+            order.clear()
+            val scope = FakeScope(FakeChat.queries)
+            for (i in turn) when (i) {
+                1 -> scope.watchRows(LAYOUT_PRIORITY) { order += "decides" }
+                2 -> scope.watchRows { order += "writes" }
+                else -> scope.watchRows(ADDITION_PRIORITY) { order += "adds" }
+            }
+            scope.show(TableMessage(), Views())
+            assertEquals(listOf("decides", "writes", "adds"), order)
+        }
+    }
+
     @Test fun findsTheMessageInWhatExtendsAnItem() {
         val bind = FakeChat.queries.getValue(ChatScreenQueries.BindRow) as Method
         var talker = ""

@@ -124,7 +124,8 @@ object MessageQueries {
 
     /**
      * Stores an app message and sends it: the message, the id and the name of the app it is from, to whom, and the path of a file and a
-     * small picture or nulls. Gives a pair of an error code and the message's local id. Its class logs all that it sends.
+     * small picture or nulls. Gives a pair of an error code and the message's local id, which is null when a newer part of WeChat has taken
+     * the message to store it later, as it does with quotes. Its class logs all that it sends.
      */
     @DependsOn(ParseApp::class)
     object SendApp : MethodQuery(version = 1, { context ->
